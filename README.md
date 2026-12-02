@@ -6,19 +6,42 @@
 
 LingoTap is a desktop Chrome extension built with WXT, TypeScript, and Manifest V3. It starts with an English interface, Simplified Chinese translations, and a dark theme. You can change each independently in **Settings**.
 
-## Install locally on macOS
+## Installation
 
-1. If you have the extension ZIP, extract it. If you're installing from source, follow **Build from source** below.
-2. Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Select the extracted folder containing `manifest.json`, or select `.output/chrome-mv3` in your project directory. Press **⌘⇧G** in the macOS folder picker to enter the full path.
-3. Pin **LingoTap** in Chrome’s extensions menu. Click its toolbar icon to open **Vocabulary**, then open **Settings**.
+### Install the Chrome extension
 
-## Connect a model
+1. **Download and extract** the [LingoTap v1.0.0 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
+2. **Load the extension.** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Choose the folder containing `manifest.json`.
+3. **Open Settings.** Pin LingoTap in the extensions menu, click its toolbar icon, then select **Settings**.
 
-Choose **OpenAI**, **Claude (Anthropic)**, or **Gemini (Google)** under **Provider** and enter that provider’s API key. For a compatible gateway or local model server, choose **Custom (OpenAI-compatible)** and enter its API base URL, such as `http://localhost:11434/v1`. LingoTap appends `/chat/completions` for translation. Remote services use HTTPS. Local servers can use HTTP and can leave the API key empty if authentication is optional.
+### Build from source
 
-Click **Load Models** and allow access to the API host when Chrome prompts you. Type in **Model** to filter the list, then click a model or use the arrow keys and Enter. Claude and Gemini lists load all pages. Choose a text-generation model for translation. Provider catalogs may also include embedding or audio models. You can enter a model ID manually if your service does not implement `GET /models`.
+The project includes an npm lockfile and has been built with Node.js 20.19.5.
 
-Click **Test Translation** to translate a sample sentence with the current settings. Click **Save**, then refresh any webpages that were open before installation.
+```sh
+npm ci
+npm run check
+npm run zip
+```
+
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.0-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+
+### First translation
+
+1. Select your **Provider** and enter its API key. For **Custom (OpenAI-compatible)**, also enter the API base URL. You can leave the key empty for a local service that allows unauthenticated requests.
+2. Click **Load Models**, allow access to the API host when prompted, and search for a text-generation model. You can also type a model ID directly.
+3. Click **Test Translation**, then **Save**. Refresh an open webpage, select a sentence, and click **Translate**.
+
+## Supported LLM models
+
+| Provider in Settings | Translation models | API used |
+| --- | --- | --- |
+| OpenAI | GPT text models available to your key. The initial model ID is `gpt-4o-mini`. | Chat Completions, with a Responses API retry when the service reports an endpoint mismatch |
+| Claude (Anthropic) | Claude Haiku, Sonnet, and Opus models available to your key | Messages API |
+| Gemini (Google) | Gemini Flash and Pro models that support text output through `generateContent` | Gemini API |
+| Custom (OpenAI-compatible) | Text models served by a compatible gateway or local server | Chat Completions at the configured base URL, e.g. `http://localhost:11434/v1` |
+
+**Load Models** reads the provider’s catalog using your key. Pick a model that generates text and can return the requested JSON. Catalogs can also contain embedding and audio models. If a gateway omits `GET /models`, enter its model ID manually. Remote custom endpoints use HTTPS. HTTP is supported on localhost.
 
 ## Translate and collect vocabulary
 
@@ -41,18 +64,6 @@ Clicking the speaker in this mode sends the selected original text to OpenAI. Ea
 **Export JSON** creates a version 1 backup containing words, contextual meanings, source examples, and translations. **Import JSON** merges entries and skips duplicates based on the word and source text. Export a backup before uninstalling if you want to keep your vocabulary.
 
 Your API key and settings stay in extension storage in the current Chrome profile. The background service worker sends translation requests to your selected provider. Vocabulary backups exclude credentials and settings.
-
-## Build from source
-
-The project includes an npm lockfile and has been built with Node.js 20.19.5.
-
-```sh
-npm ci
-npm run check
-npm run zip
-```
-
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.0-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
 ## Verification
 
