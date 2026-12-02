@@ -45,10 +45,25 @@ function render() {
     "Settings",
     "设置",
   );
-  document.title = (book ? el("#nb") : el("#ns")).textContent + " · Margin";
+  document.title = (book ? el("#nb") : el("#ns")).textContent + " · LingoTap";
   const legends = document.querySelectorAll("legend");
   legends[0].textContent = t("Preferences", "偏好设置");
   legends[1].textContent = t("Model connection", "模型连接");
+  legends[2].textContent = t("Read aloud", "朗读");
+  label("speech", "Voice", "声音");
+  label("speechKey", "OpenAI speech API key", "朗读用 OpenAI API Key");
+  options("speech", [
+    ["system", t("System voice", "系统语音")],
+    ["openai", t("OpenAI · Natural (Marin)", "OpenAI · 自然语音（Marin）")],
+  ]);
+  el("#speechKeyRow").hidden =
+    draft.speech !== "openai" || draft.provider === "openai";
+  field("speechKey").value = draft.speechKey;
+  el("#speechNote").hidden = draft.speech !== "openai";
+  el("#speechNote").textContent = t(
+    "Clicking the speaker sends the selected text to OpenAI to generate AI speech. API usage charges apply.",
+    "点击喇叭会将选中原文发送给 OpenAI 生成 AI 语音，按 API 用量计费。",
+  );
   label("ui", "UI Language", "界面语言");
   label("target", "Default Target Language", "默认目标语言");
   label("theme", "Theme", "主题");
@@ -235,9 +250,16 @@ async function submit(test: boolean) {
   button.disabled = true;
   try {
     if (test) check(c);
-    if (test || c.provider === "custom" || c.key) {
-      const url = endpoint(c);
-      if (!(await chrome.permissions.request({ origins: [url.origin + "/*"] })))
+    const origins = new Set<string>();
+    if (test || c.provider === "custom" || c.key)
+      origins.add(endpoint(c).origin + "/*");
+    if (!test && c.speech === "openai") {
+      if (!(c.provider === "openai" ? c.key : c.speechKey).trim())
+        throw Error("speechKey");
+      origins.add("https://api.openai.com/*");
+    }
+    if (origins.size) {
+      if (!(await chrome.permissions.request({ origins: [...origins] })))
         throw Error("permission");
     }
     if (test) {
@@ -305,7 +327,7 @@ el("#export").onclick = async () => {
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "margin-vocabulary.json";
+    a.download = "lingotap-vocabulary.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (e) {

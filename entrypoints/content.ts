@@ -1,3 +1,4 @@
+import { selectVoice } from "../lib/voice";
 import css from "../lib/overlay.css?inline";
 import {
   defaults,
@@ -36,7 +37,14 @@ export default defineContentScript({
       b.onclick = fn;
       return b;
     }
+    let cloudAudio: AudioContext | undefined;
+    function stopCloudAudio() {
+      const ctx = cloudAudio;
+      cloudAudio = undefined;
+      if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
+    }
     function close() {
+      stopCloudAudio();
       version++;
       host?.remove();
       host = undefined;
@@ -112,6 +120,8 @@ export default defineContentScript({
       return n;
     }
     async function run(target?: Target) {
+      // Chrome may populate the voice catalog asynchronously on its first call.
+      window.speechSynthesis?.getVoices();
       const id = ++version,
         original = source;
       paint(() => panel().append(t("Translating…", "翻译中…")));
@@ -161,23 +171,49 @@ export default defineContentScript({
             row.append(name, add);
             n.append(row);
           }
-          const read = btn(t("Read original aloud", "朗读原文"), () => {
+          const read = btn("", async () => {
             try {
+              if (p.speech === "openai") {
+                if (cloudAudio) {
+                  stopCloudAudio();
+                  return;
+                }
+                const audio = new AudioContext();
+                cloudAudio = audio;
+                read.setAttribute("aria-busy", "true");
+                try {
+                  await audio.resume();
+                  if (cloudAudio !== audio) return;
+                  const data = await rpc<string>("speak", { source: original });
+                  if (cloudAudio !== audio) return;
+                  const buffer = await audio.decodeAudioData(
+                    Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer,
+                  );
+                  if (cloudAudio !== audio) return;
+                  const player = audio.createBufferSource();
+                  player.buffer = buffer;
+                  player.connect(audio.destination);
+                  player.onended = () => {
+                    if (cloudAudio === audio) stopCloudAudio();
+                  };
+                  player.start();
+                } catch (e) {
+                  if (cloudAudio === audio) {
+                    stopCloudAudio();
+                    n.append(node("p", explain(e, p.ui)));
+                    position();
+                  }
+                } finally {
+                  read.removeAttribute("aria-busy");
+                }
+                return;
+              }
               const speech = window.speechSynthesis,
-                u = new SpeechSynthesisUtterance(original),
-                language = r.sourceLanguage.toLowerCase();
+                u = new SpeechSynthesisUtterance(original);
               speech.cancel();
               utter = u;
               u.lang = r.sourceLanguage;
-              const voices = speech.getVoices();
-              u.voice =
-                voices.find((v) => v.lang.toLowerCase() === language) ??
-                voices.find(
-                  (v) =>
-                    v.lang.toLowerCase().split("-")[0] ===
-                    language.split("-")[0],
-                ) ??
-                null;
+              u.voice = selectVoice(speech.getVoices(), r.sourceLanguage);
               u.onend = () => {
                 if (utter === u) utter = undefined;
               };
@@ -197,6 +233,26 @@ export default defineContentScript({
             }
           });
           read.className = "read";
+          read.title = t("Read original aloud", "朗读原文");
+          read.setAttribute("aria-label", read.title);
+          const svgNS = "http://www.w3.org/2000/svg";
+          const speaker = document.createElementNS(svgNS, "svg");
+          speaker.setAttribute("viewBox", "0 0 24 24");
+          speaker.setAttribute("width", "18");
+          speaker.setAttribute("height", "18");
+          speaker.setAttribute("aria-hidden", "true");
+          const outline = document.createElementNS(svgNS, "path");
+          outline.setAttribute(
+            "d",
+            "M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14",
+          );
+          outline.setAttribute("fill", "none");
+          outline.setAttribute("stroke", "currentColor");
+          outline.setAttribute("stroke-width", "1.8");
+          outline.setAttribute("stroke-linecap", "round");
+          outline.setAttribute("stroke-linejoin", "round");
+          speaker.append(outline);
+          read.append(speaker);
           n.append(read);
         });
       } catch (e) {

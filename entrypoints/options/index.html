@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Margin Translator</title>
+    <title>LingoTap</title>
     <meta name="manifest.open_in_tab" content="true" />
   </head>
   <body>
     <header>
       <div class="brand">
-        <span class="mark" aria-hidden="true">M</span> Margin
+        <img class="mark" src="/icon/128.png" width="32" height="32" alt="" />
+        LingoTap
       </div>
       <nav><a href="#book" id="nb"></a><a href="#settings" id="ns"></a></nav>
     </header>
@@ -83,6 +84,24 @@
                 <button type="button" id="load"></button
                 ><output role="status" id="loadStatus"></output>
               </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend></legend>
+            <div class="grid">
+              <label
+                ><span></span
+                ><select id="speech"></select
+              ></label>
+              <label id="speechKeyRow" hidden
+                ><span></span
+                ><input
+                  id="speechKey"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+              /></label>
+              <small id="speechNote" class="wide" hidden></small>
             </div>
           </fieldset>
           <footer>

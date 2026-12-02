@@ -198,3 +198,34 @@ export async function translate(
     throw Error("format");
   }
 }
+
+export async function synthesize(c: Config, source: string): Promise<string> {
+  if (c.speech !== "openai") throw Error("voice");
+  const key = c.provider === "openai" ? c.key : c.speechKey;
+  if (!key?.trim()) throw Error("speechKey");
+  if (typeof source !== "string" || !source.trim() || [...source].length > 4096)
+    throw Error("speechLength");
+  const speechConfig: Config = { ...c, provider: "openai", key };
+  const response = await request(
+    speechConfig,
+    endpoint(speechConfig, "audio/speech"),
+    {
+      method: "POST",
+      body: JSON.stringify({
+        model: "gpt-4o-mini-tts",
+        voice: "marin",
+        input: source,
+        response_format: "mp3",
+        instructions:
+          "Read the original text verbatim in its own language. Sound like a person talking to a friend, with relaxed pacing, subtle emphasis and natural pauses at phrase boundaries.",
+      }),
+    },
+  );
+  ensureSuccess(response);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.length) throw Error("voice");
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 8192)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}

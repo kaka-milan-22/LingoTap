@@ -7,7 +7,7 @@ import {
   type Config,
 } from "../lib/common";
 import { entries, merge, parseBackup, parseExample } from "../lib/book";
-import { listModels, translate } from "../lib/model";
+import { listModels, synthesize, translate } from "../lib/model";
 export default defineBackground(() => {
   const storageReady = chrome.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
@@ -73,6 +73,8 @@ export default defineBackground(() => {
             .map(({ term }) => term);
           return { ...result, saved };
         }
+        case "speak":
+          return synthesize(c, m.source);
         case "collect":
           return merge([parseExample(m.entry)]);
       }

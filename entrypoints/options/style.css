@@ -51,11 +51,8 @@ header {
     serif;
 }
 .mark {
-  background: var(--accent);
-  color: var(--on);
-  font: italic bold 20px Georgia;
-  padding: 4px 7px;
-  border-radius: 5px;
+  display: block;
+  flex: none;
 }
 nav,
 .actions,

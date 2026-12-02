@@ -13,24 +13,28 @@ export type Prefs = {
   ui: "en" | "zh";
   target: Target;
   theme: "dark" | "light";
+  speech: "system" | "openai";
 };
 export type Config = Prefs & {
   provider: "openai" | "claude" | "gemini" | "custom";
   base: string;
   model: string;
   key: string;
+  speechKey: string;
 };
 export const defaults: Config = {
   ui: "en",
   target: "zh-CN",
   theme: "dark",
+  speech: "system",
+  speechKey: "",
   provider: "openai",
   base: "",
   model: "gpt-4o-mini",
   key: "",
 };
-export function prefs({ ui, target, theme }: Prefs): Prefs {
-  return { ui, target, theme };
+export function prefs({ ui, target, theme, speech }: Prefs): Prefs {
+  return { ui, target, theme, speech };
 }
 export function lang(target: Target, ui: Prefs["ui"]) {
   return languages[target][ui === "en" ? 0 : 1];
@@ -85,6 +89,14 @@ export async function rpc<T>(
   return res.value;
 }
 const messages: Record<string, [string, string]> = {
+  speechKey: [
+    "Enter an OpenAI API key for read-aloud in Settings.",
+    "请在设置中填写用于朗读的 OpenAI API Key。",
+  ],
+  speechLength: [
+    "Select up to 4,096 characters for AI read-aloud.",
+    "AI 朗读每次最多支持 4096 个字符，请缩短选区。",
+  ],
   base: [
     "Enter an HTTPS API base URL, or HTTP on localhost. Include the API path, such as /v1.",
     "请输入 HTTPS API Base URL，本机可使用 HTTP。请包含 /v1 等 API 路径。",
@@ -126,8 +138,8 @@ const messages: Record<string, [string, string]> = {
     "模型返回格式错误。请更换支持 JSON 输出的模型。",
   ],
   backup: [
-    "Invalid backup. Choose a version 1 Margin vocabulary JSON file.",
-    "备份无效。请选择版本为 1 的 Margin 生词本 JSON 文件。",
+    "Invalid backup. Choose a version 1 LingoTap vocabulary JSON file.",
+    "备份无效。请选择版本为 1 的 LingoTap 生词本 JSON 文件。",
   ],
   unknown: [
     "Operation failed. Reload the page and retry.",
