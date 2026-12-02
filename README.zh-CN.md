@@ -8,7 +8,7 @@
 
 <p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
 
-<p align="center"><sub>桌面 Chrome · Manifest V3 · 8 种目标语言</sub></p>
+<p align="center"><sub>桌面 Chrome · Manifest V3 · 8 种目标语言 · <a href="LICENSE">MIT 许可证</a></sub></p>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.md">English</a></p>
 
