@@ -1,0 +1,149 @@
+export const languages = {
+  "zh-CN": ["Simplified Chinese", "简体中文"],
+  "zh-TW": ["Traditional Chinese (Taiwan)", "繁體中文（台灣）"],
+  en: ["English", "英语"],
+  ja: ["Japanese", "日语"],
+  ko: ["Korean", "韩语"],
+  es: ["Spanish", "西班牙语"],
+  it: ["Italian", "意大利语"],
+  fr: ["French", "法语"],
+} as const;
+export type Target = keyof typeof languages;
+export type Prefs = {
+  ui: "en" | "zh";
+  target: Target;
+  theme: "dark" | "light";
+};
+export type Config = Prefs & {
+  provider: "openai" | "claude" | "gemini" | "custom";
+  base: string;
+  model: string;
+  key: string;
+};
+export const defaults: Config = {
+  ui: "en",
+  target: "zh-CN",
+  theme: "dark",
+  provider: "openai",
+  base: "",
+  model: "gpt-4o-mini",
+  key: "",
+};
+export function prefs({ ui, target, theme }: Prefs): Prefs {
+  return { ui, target, theme };
+}
+export function lang(target: Target, ui: Prefs["ui"]) {
+  return languages[target][ui === "en" ? 0 : 1];
+}
+export type Word = { term: string; meaning: string };
+export type Example = Word & { source: string; translation: string };
+export type Result = {
+  translation: string;
+  sourceLanguage: string;
+  words: Word[];
+};
+const providerBase = {
+  openai: "https://api.openai.com/v1",
+  claude: "https://api.anthropic.com/v1",
+  gemini: "https://generativelanguage.googleapis.com/v1beta",
+};
+export function endpoint(c: Config, resource: string = "chat/completions") {
+  let url: URL;
+  try {
+    url = new URL(c.provider === "custom" ? c.base : providerBase[c.provider]);
+  } catch {
+    throw Error("base");
+  }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (
+    !(url.protocol === "https:" || (local && url.protocol === "http:")) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error("base");
+  url.pathname = url.pathname.replace(/\/+$/, "") + "/" + resource;
+  return url;
+}
+export function check(c: Config) {
+  const url = endpoint(c);
+  if (!c.model.trim()) throw Error("model");
+  if (c.provider !== "custom" && !c.key.trim()) throw Error("key");
+  return url;
+}
+export function identity(e: Pick<Example, "term" | "source">) {
+  const norm = (s: string) => s.normalize("NFC").trim().replace(/\s+/gu, " ");
+  return JSON.stringify([norm(e.term).toLowerCase(), norm(e.source)]);
+}
+export async function rpc<T>(
+  type: string,
+  data: Record<string, unknown> = {},
+): Promise<T> {
+  const res = await chrome.runtime.sendMessage({ type, ...data });
+  if (!res?.ok) throw Error(res?.error || "unknown");
+  return res.value;
+}
+const messages: Record<string, [string, string]> = {
+  base: [
+    "Enter an HTTPS API base URL, or HTTP on localhost. Include the API path, such as /v1.",
+    "请输入 HTTPS API Base URL，本机可使用 HTTP。请包含 /v1 等 API 路径。",
+  ],
+  modelList: [
+    "The service did not return a usable model list.",
+    "服务未返回可用的模型列表。",
+  ],
+  model: [
+    "Enter the model ID used by your service.",
+    "请输入服务支持的 Model ID。",
+  ],
+  key: [
+    "Enter the API key for the selected provider in Settings.",
+    "请在设置中填写当前服务商的 API Key。",
+  ],
+  permission: [
+    "Allow access to this API host in Settings, then save.",
+    "请在设置中允许访问该 API 地址并保存。",
+  ],
+  network: [
+    "Connection failed. Check the base URL, network and local service.",
+    "连接失败。请检查服务地址、网络和本地服务状态。",
+  ],
+  timeout: [
+    "Request timed out. Retry or select a faster model.",
+    "请求超时。请重试或更换模型。",
+  ],
+  auth: [
+    "Authentication failed. Check your API key and model access.",
+    "鉴权失败。请检查 API Key 和模型权限。",
+  ],
+  limit: [
+    "Rate or quota limit reached. Check your quota or retry later.",
+    "已触及速率或额度限制。请检查额度或稍后重试。",
+  ],
+  format: [
+    "Invalid model response. Try a model that can return JSON.",
+    "模型返回格式错误。请更换支持 JSON 输出的模型。",
+  ],
+  backup: [
+    "Invalid backup. Choose a version 1 Margin vocabulary JSON file.",
+    "备份无效。请选择版本为 1 的 Margin 生词本 JSON 文件。",
+  ],
+  unknown: [
+    "Operation failed. Reload the page and retry.",
+    "操作失败。请刷新后重试。",
+  ],
+  voice: [
+    "Speech unavailable. Check the installed system voices.",
+    "朗读不可用。请检查系统语音。",
+  ],
+};
+export function explain(err: unknown, ui: Prefs["ui"]) {
+  const code = err instanceof Error ? err.message : String(err);
+  return /^HTTP \d{3}$/.test(code)
+    ? code +
+        (ui === "en"
+          ? " · Check the API path and model ID."
+          : " · 请检查 API 路径和模型 ID。")
+    : (messages[code] || messages.unknown)[ui === "en" ? 0 : 1];
+}

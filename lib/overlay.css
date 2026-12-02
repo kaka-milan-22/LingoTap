@@ -1,0 +1,96 @@
+:host {
+  all: initial;
+  color-scheme: dark;
+}
+.box {
+  --bg: #24272a;
+  --text: #e9e7df;
+  --muted: #c0c4be;
+  --line: #48504c;
+  --accent: #b6d3be;
+  color-scheme: dark;
+  display: block;
+  box-sizing: border-box;
+  position: fixed;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 5px 22px #0004;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Inter",
+    sans-serif;
+  text-align: start;
+  direction: ltr;
+}
+.box.light {
+  --bg: #fff;
+  --text: #232a24;
+  --muted: #4a554e;
+  --line: #cbd3cc;
+  --accent: #305e41;
+  color-scheme: light;
+}
+.split {
+  display: flex;
+}
+.split button + button {
+  border-inline-start: 1px solid var(--line);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+}
+button:hover,
+button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.menu {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.menu button {
+  text-align: start;
+}
+.result {
+  width: min(360px, calc(100vw - 50px));
+  padding: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.result p {
+  margin: 0 0 8px;
+}
+.result h3 {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+.word {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.word span {
+  flex: 1;
+}
+.word b {
+  color: var(--accent);
+}
+.read {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}

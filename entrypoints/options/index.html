@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Margin Translator</title>
+    <meta name="manifest.open_in_tab" content="true" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">M</span> Margin
+      </div>
+      <nav><a href="#book" id="nb"></a><a href="#settings" id="ns"></a></nav>
+    </header>
+    <main>
+      <section id="settings">
+        <h1></h1>
+        <form>
+          <fieldset>
+            <legend></legend>
+            <div class="grid">
+              <label
+                ><span></span
+                ><select id="ui"></select></label
+              ><label
+                ><span></span
+                ><select id="target"></select></label
+              ><label
+                ><span></span
+                ><select id="theme"></select
+              ></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend></legend>
+            <div class="grid">
+              <label
+                ><span></span
+                ><select id="provider"></select
+              ></label>
+              <div class="model-field">
+                <label for="model" id="modelLabel"></label>
+                <div class="picker">
+                  <input
+                    id="model"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="modelList"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button id="modelToggle" type="button" hidden>▾</button>
+                  <div
+                    id="modelList"
+                    role="listbox"
+                    aria-labelledby="modelLabel"
+                    hidden
+                  ></div>
+                </div>
+              </div>
+              <label class="wide" id="baseRow"
+                ><span></span
+                ><input
+                  id="base"
+                  placeholder="https://example.com/v1"
+                  spellcheck="false"
+              /></label>
+              <label class="wide"
+                ><span></span
+                ><span class="key"
+                  ><input
+                    id="key"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false" /><button
+                    id="show"
+                    type="button"
+                  ></button></span
+              ></label>
+              <div class="wide">
+                <button type="button" id="load"></button
+                ><output role="status" id="loadStatus"></output>
+              </div>
+            </div>
+          </fieldset>
+          <footer>
+            <button type="button" id="test"></button
+            ><button class="primary" id="save"></button>
+          </footer>
+          <output id="status" role="status"></output>
+        </form>
+      </section>
+      <section id="book" hidden>
+        <h1></h1>
+        <div class="actions">
+          <button id="export"></button><button id="import"></button
+          ><input
+            hidden
+            type="file"
+            id="file"
+            accept="application/json,.json"
+          />
+        </div>
+        <output id="bookStatus" role="status"></output>
+        <div id="list"></div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

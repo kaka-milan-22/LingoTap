@@ -1,0 +1,17 @@
+{
+  "name": "margin-translator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "check": "wxt prepare && tsc --noEmit",
+    "zip": "wxt zip"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.320",
+    "typescript": "^5.9.3",
+    "wxt": "^0.20.27"
+  }
+}
