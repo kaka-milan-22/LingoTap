@@ -1,10 +1,24 @@
-# LingoTap
+<p align="center">
+  <img src="public/icon/128.png" width="96" height="96" alt="">
+</p>
 
-**English** · [简体中文](README.zh-CN.md)
+<h1 align="center">LingoTap 点译</h1>
 
-**Select text, tap to translate.** LingoTap translates selected text right on the page. Explore words and phrases in context, listen to the original text, and save vocabulary along with the sentence and its translation.
+<p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-LingoTap is a desktop Chrome extension built with WXT, TypeScript, and Manifest V3. It starts with an English interface, Simplified Chinese translations, and a dark theme. You can change each independently in **Settings**.
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a></p>
+
+<p align="center"><sub>Desktop Chrome · Manifest V3 · 8 target languages</sub></p>
+
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+
+## Interface preview
+
+<p align="center">
+  <img src="design/lingotap-overview.png" width="360" alt="LingoTap translating “Drain the node before maintenance” into Chinese and saving “drain” with its example sentence">
+</p>
+
+Built with WXT and TypeScript, LingoTap defaults to an English interface, Simplified Chinese translations, and a dark theme. Change each independently in Settings.
 
 ## Installation
 

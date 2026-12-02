@@ -1,10 +1,24 @@
-# LingoTap
+<p align="center">
+  <img src="public/icon/128.png" width="96" height="96" alt="">
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">点译 LingoTap</h1>
 
-**划词，轻点，即可翻译。**
+<p align="center">在网页上选中一句话，查看译文，听原文发音。<br>把生词和例句一起收藏，下次复习时还能看到它在原文里的用法。</p>
 
-桌面 Chrome 划词翻译扩展，使用 WXT、TypeScript 和 Manifest V3。默认 English UI、简体中文译文和 Dark 主题。
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
+
+<p align="center"><sub>桌面 Chrome · Manifest V3 · 8 种目标语言</sub></p>
+
+<p align="center"><strong>简体中文</strong> · <a href="README.md">English</a></p>
+
+## 界面速览
+
+<p align="center">
+  <img src="design/lingotap-overview.png" width="360" alt="在网页上翻译 Drain the node before maintenance，查看 drain 的语境释义并将例句加入生词本">
+</p>
+
+LingoTap 基于 WXT 和 TypeScript，默认使用 English UI、简体中文译文和 Dark 主题，可在 Settings 中分别调整。
 
 ## 安装
 
