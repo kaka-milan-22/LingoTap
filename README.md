@@ -1,27 +1,50 @@
-# Margin Translator
+# LingoTap
 
-桌面 Chrome 划词翻译扩展，使用 WXT、TypeScript 和 Manifest V3。默认 English UI、简体中文译文和 Dark 主题。
+**English** · [简体中文](README.zh-CN.md)
 
-## Mac 本地安装
+**Select text, tap to translate.** LingoTap translates selected text right on the page. Explore words and phrases in context, listen to the original text, and save vocabulary along with the sentence and its translation.
 
-1. 打开 `chrome://extensions`，开启 **Developer mode**，点 **Load unpacked**。
-2. 在目录选择器按 **⌘⇧G**，输入 `/Users/kaka/claude/translator/.output/chrome-mv3`，选中该目录。如果使用 ZIP，先解压，再选择包含 `manifest.json` 的目录。
-3. 在 Chrome 工具栏的扩展菜单中固定 **Margin Translator**。点击图标打开 **Vocabulary**，再点 **Settings**。
-4. 选择 **OpenAI**、**Claude (Anthropic)** 或 **Gemini (Google)**，填写对应服务商的 API Key。Load Models 会列出服务返回的模型，Claude 和 Gemini 自动翻页。请选可生成文本的模型用于翻译；embedding、语音等专用模型也可能出现在目录里。使用自定义服务时选 **Custom (OpenAI-compatible)**，填写服务的 Model ID 和 API Base URL，例如 `http://localhost:11434/v1`。扩展会自动追加 `/chat/completions`。远端服务使用 HTTPS，本机支持 HTTP。无需鉴权时将 API Key 留空。
-5. 点 **Load Models** 获取当前 Provider 的模型列表。在 **Model** 输入关键词筛选，点击模型或用方向键和 Enter 选中。也可直接填写 Model ID，适用于未提供 `GET /models` 的服务。
-6. 点 **Test Translation**，在 Chrome 提示时允许访问所选 API host。确认固定短句的译文后点 **Save**。刷新安装前已打开的网页。
+LingoTap is a desktop Chrome extension built with WXT, TypeScript, and Manifest V3. It starts with an English interface, Simplified Chinese translations, and a dark theme. You can change each independently in **Settings**.
 
-## 使用
+## Install locally on macOS
 
-在 HTTP 或 HTTPS 网页上划词，点 **Translate** 使用默认语言。点 **▾** 后可为本次请求选择简体中文、繁體中文（台灣）、英语、日语、韩语、西班牙语、意大利语或法语。右键菜单 **Translate selection** 使用默认语言。点击外部或按 Esc 收起。
+1. If you have the extension ZIP, extract it. If you're installing from source, follow **Build from source** below.
+2. Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Select the extracted folder containing `manifest.json`, or select `.output/chrome-mv3` in your project directory. Press **⌘⇧G** in the macOS folder picker to enter the full path.
+3. Pin **LingoTap** in Chrome’s extensions menu. Click its toolbar icon to open **Vocabulary**, then open **Settings**.
 
-浮窗中点 **Read original aloud** 朗读原文。扩展按模型识别的语言选择系统 voice。点词汇旁的 **＋** 收藏，**✓** 表示当前词和例句已保存。同一词的不同例句显示在同一个词条下。
+## Connect a model
 
-**Export JSON** 导出 version 1 备份，内容包括词汇、语境释义、所选原文和对应译文。**Import JSON** 合并导入，按词汇和原文去重并保留已有记录。卸载扩展前可以先导出备份。API Key 和设置保存在当前 Chrome profile 的扩展本地存储中。Content Script 仅获取显示偏好和翻译结果，Background Service Worker 负责调用模型。
+Choose **OpenAI**, **Claude (Anthropic)**, or **Gemini (Google)** under **Provider** and enter that provider’s API key. For a compatible gateway or local model server, choose **Custom (OpenAI-compatible)** and enter its API base URL, such as `http://localhost:11434/v1`. LingoTap appends `/chat/completions` for translation. Remote services use HTTPS. Local servers can use HTTP and can leave the API key empty if authentication is optional.
 
-## 从源码构建
+Click **Load Models** and allow access to the API host when Chrome prompts you. Type in **Model** to filter the list, then click a model or use the arrow keys and Enter. Claude and Gemini lists load all pages. Choose a text-generation model for translation. Provider catalogs may also include embedding or audio models. You can enter a model ID manually if your service does not implement `GET /models`.
 
-本项目使用 npm lockfile，已在 Node.js 20.19.5 上构建。
+Click **Test Translation** to translate a sample sentence with the current settings. Click **Save**, then refresh any webpages that were open before installation.
+
+## Translate and collect vocabulary
+
+Select text on an HTTP or HTTPS page. Click **Translate** to use your default target language, or **▾** to choose a language for this translation. Available targets are Simplified Chinese, Traditional Chinese (Taiwan), English, Japanese, Korean, Spanish, Italian, and French. The **Translate selection** context menu uses your default target. Press Esc or click outside the popup to close it.
+
+Click the speaker icon in the translation popup to hear the original text. To change the voice, see **Read aloud** below.
+
+Click **＋** next to a word or phrase to save its meaning in context, the selected text, and its translation. A **✓** marks a saved example. Different examples of the same word appear together in **Vocabulary**.
+
+## Read aloud
+
+**System voice** is the default. LingoTap selects a browser voice for the detected source language and region. This mode needs no speech API key.
+
+For AI-generated audio, open **Settings → Read aloud → Voice**, select **OpenAI · Natural (Marin)**, and click **Save**. If OpenAI is your translation provider, LingoTap uses its configured API key. With any other provider, enter an OpenAI key in **OpenAI speech API key**. Allow access to the OpenAI API host if Chrome prompts you.
+
+Clicking the speaker in this mode sends the selected original text to OpenAI. Each request supports up to 4,096 characters and is billed to your OpenAI API account. To switch back, select **System voice** and save.
+
+## Back up your vocabulary
+
+**Export JSON** creates a version 1 backup containing words, contextual meanings, source examples, and translations. **Import JSON** merges entries and skips duplicates based on the word and source text. Export a backup before uninstalling if you want to keep your vocabulary.
+
+Your API key and settings stay in extension storage in the current Chrome profile. The background service worker sends translation requests to your selected provider. Vocabulary backups exclude credentials and settings.
+
+## Build from source
+
+The project includes an npm lockfile and has been built with Node.js 20.19.5.
 
 ```sh
 npm ci
@@ -29,10 +52,12 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/margin-translator-1.0.0-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.0-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
-## 验收记录
+## Verification
 
-使用独立 Chrome for Testing profile 和本地 OpenAI-compatible 测试服务。自动化测试副本预授了 localhost 权限，交付包在 Settings 按需申请。MDN Selection 文档上验证了默认中文翻译、单次日语翻译、English/Dark 切换为简体中文/Light、朗读按钮触发、同词不同例句收藏、已收藏状态和 JSON 恢复。清空测试生词后导入恢复两条，再次导入新增零条。
+The MDN Selection page was tested in a separate Chrome for Testing profile with a local OpenAI-compatible fixture. Tests covered default Chinese translation, a one-time switch to Japanese, switching from English/dark to Simplified Chinese/light, triggering read-aloud, and saving multiple examples of the same word. Importing a backup into an empty vocabulary restored two examples. Importing it again added zero.
 
-X 首页和公开帖子在测试网络返回 HTTP 403。X 实站、Chrome 原生右键菜单和首次权限确认、真实模型译文质量及扬声器实际出声仍待人工验收。
+The test build had localhost access pre-granted. The distributed build requests host access from Settings. X returned HTTP 403 on the test network. Live X behavior, the native context menu and permission prompt, real-model translation quality, and audible speech still need manual verification.
+
+OpenAI read-aloud was tested with a simulated API response for request routing, key selection, and audio data transfer. Live audio quality still needs a listening test.
