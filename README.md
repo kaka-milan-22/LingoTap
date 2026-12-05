@@ -2,7 +2,7 @@
   <img src="public/icon/128.png" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">LingoTap 点译</h1>
+<h1 align="center">LingoTap — Turn everyday browsing into English learning.</h1>
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 

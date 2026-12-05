@@ -2,7 +2,7 @@
   <img src="public/icon/128.png" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">点译 LingoTap</h1>
+<h1 align="center">LingoTap 点译 · 在日常浏览中学英语</h1>
 
 <p align="center">在网页上选中一句话，查看译文，听原文发音。<br>把生词和例句一起收藏，下次复习时还能看到它在原文里的用法。</p>
 
