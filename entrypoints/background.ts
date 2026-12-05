@@ -7,7 +7,7 @@ import {
   type Config,
 } from "../lib/common";
 import { entries, merge, parseBackup, parseExample } from "../lib/book";
-import { listModels, synthesize, translate } from "../lib/model";
+import { listModels, synthesize, translate, wordDetails } from "../lib/model";
 export default defineBackground(() => {
   const storageReady = chrome.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
@@ -65,14 +65,18 @@ export default defineBackground(() => {
           )
             throw Error("format");
           const result = await translate(c, m.source, m.target ?? c.target);
-          const keys = new Set((await entries()).map(identity));
+          const keys = new Set((await entries()).filter(e => e.senses?.length).map(identity));
           const saved = result.words
             .filter(({ term }) =>
               keys.has(identity({ term, source: m.source })),
             )
             .map(({ term }) => term);
-          return { ...result, saved };
+          return { ...result, saved, target: m.target ?? c.target };
         }
+        case "details":
+          if (![m.term, m.source, m.meaning].every(s => typeof s === "string" && s.trim()) ||
+              !Object.hasOwn(languages, m.target)) throw Error("format");
+          return wordDetails(c, m.source, m.term, m.target, m.meaning);
         case "speak":
           return synthesize(c, m.source);
         case "collect":

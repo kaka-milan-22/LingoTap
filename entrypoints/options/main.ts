@@ -1,4 +1,6 @@
 import "./style.css";
+import { createReader } from "../../lib/reader";
+import { renderSenses } from "../../lib/senses";
 import {
   defaults,
   endpoint,
@@ -288,6 +290,7 @@ function node(tag: string, txt: string) {
   n.textContent = txt;
   return n;
 }
+const reader = createReader(() => saved.speech, () => t("Stop reading", "停止朗读"));
 async function showBook() {
   const rows = await rpc<Example[]>("book"),
     list = el("#list");
@@ -314,9 +317,14 @@ async function showBook() {
       card.append(node("h2", row.term));
       list.append(card);
     }
+    const pronounce = (text: string) => reader.button(text, row.sourceLanguage ?? "", t("Pronounce ", "朗读 ") + text,
+      e => { el("#bookStatus").textContent = explain(e, draft.ui); });
+    const meaning = node("p", row.meaning);
+    if (row.ipa) meaning.prepend(row.ipa, " ", pronounce(row.term), " · ");
     const quote = node("blockquote", "");
     quote.append(node("p", row.source), node("p", row.translation));
-    card.append(node("p", row.meaning), quote);
+    card.append(meaning, quote);
+    if (row.senses) card.append(renderSenses(row.senses, pronounce));
   }
 }
 el("#export").onclick = async () => {
@@ -357,6 +365,7 @@ file.onchange = async () => {
   }
 };
 window.onhashchange = () => {
+  reader.stop();
   resetModels();
   draft = { ...saved };
   el("#status").textContent = "";

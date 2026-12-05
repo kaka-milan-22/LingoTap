@@ -1,3 +1,5 @@
+@import "./reader.css";
+
 :host {
   all: initial;
   color-scheme: dark;
@@ -97,4 +99,29 @@ button:focus-visible {
   padding: 0;
   margin-top: 8px;
   border-radius: 6px;
+}
+.word small {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.word-read {
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 2px;
+  vertical-align: middle;
+}
+.word-read svg {
+  width: 15px;
+  height: 15px;
+}
+.word > button:first-child {
+  padding-inline: 4px;
+}
+.senses {
+  margin: 4px 0 10px;
+  padding-inline-start: 24px;
+}
+.senses small {
+  display: block;
+  color: var(--muted);
 }

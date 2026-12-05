@@ -6,7 +6,7 @@
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.1/lingotap-1.0.1-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a></p>
 
 <p align="center"><sub>Desktop Chrome · Manifest V3 · 8 target languages · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -24,7 +24,7 @@ Built with WXT and TypeScript, LingoTap defaults to an English interface, Simpli
 
 ### Install the Chrome extension
 
-1. **Download and extract** the [LingoTap v1.0.0 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.0/lingotap-1.0.0-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
+1. **Download and extract** the [LingoTap v1.0.1 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.1/lingotap-1.0.1-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
 2. **Load the extension.** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Choose the folder containing `manifest.json`.
 3. **Open Settings.** Pin LingoTap in the extensions menu, click its toolbar icon, then select **Settings**.
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.0-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.1-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
 ### First translation
 

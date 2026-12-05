@@ -40,11 +40,36 @@ export function lang(target: Target, ui: Prefs["ui"]) {
   return languages[target][ui === "en" ? 0 : 1];
 }
 export type Word = { term: string; meaning: string };
-export type Example = Word & { source: string; translation: string };
+export type Sense = {
+  meaning: string;
+  examples: { text: string; translation: string }[];
+};
+export type Example = Word & {
+  source: string;
+  translation: string;
+  sourceLanguage?: string;
+  ipa?: string;
+  senses?: Sense[];
+};
+export function parseSenses(value: unknown, error: string): Sense[] {
+  const string = (s: unknown) => typeof s === "string" && s.trim();
+  if (!Array.isArray(value) || !value.length || value.length > 3) throw Error(error);
+  return value.map((sense) => {
+    if (!string(sense?.meaning) || !Array.isArray(sense.examples) ||
+        !sense.examples.length || sense.examples.length > 3) throw Error(error);
+    return {
+      meaning: sense.meaning,
+      examples: sense.examples.map((e: Sense["examples"][number]) => {
+        if (!string(e?.text) || !string(e.translation)) throw Error(error);
+        return { text: e.text, translation: e.translation };
+      }),
+    };
+  });
+}
 export type Result = {
   translation: string;
   sourceLanguage: string;
-  words: Word[];
+  words: (Word & { ipa?: string })[];
 };
 const providerBase = {
   openai: "https://api.openai.com/v1",

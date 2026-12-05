@@ -1,0 +1,10 @@
+.read svg rect,
+.read[data-playback] svg path {
+  display: none;
+}
+.read[data-playback] svg rect {
+  display: inline;
+}
+.read[data-playback] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+}

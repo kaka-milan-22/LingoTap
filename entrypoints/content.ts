@@ -1,4 +1,5 @@
-import { selectVoice } from "../lib/voice";
+import { createReader } from "../lib/reader";
+import { renderSenses } from "../lib/senses";
 import css from "../lib/overlay.css?inline";
 import {
   defaults,
@@ -9,6 +10,7 @@ import {
   rpc,
   type Prefs,
   type Result,
+  type Sense,
   type Target,
 } from "../lib/common";
 export default defineContentScript({
@@ -22,8 +24,7 @@ export default defineContentScript({
       version = 0;
     let host: HTMLElement | undefined,
       box: HTMLElement,
-      draw: (() => void) | undefined,
-      utter: SpeechSynthesisUtterance | undefined;
+      draw: (() => void) | undefined;
     const t = (en: string, zh: string) => (p.ui === "en" ? en : zh);
     const node = (tag: string, text = "") => {
       const n = document.createElement(tag);
@@ -37,22 +38,13 @@ export default defineContentScript({
       b.onclick = fn;
       return b;
     }
-    let cloudAudio: AudioContext | undefined;
-    function stopCloudAudio() {
-      const ctx = cloudAudio;
-      cloudAudio = undefined;
-      if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
-    }
+    const reader = createReader(() => p.speech, () => t("Stop reading", "停止朗读"));
     function close() {
-      stopCloudAudio();
+      reader.stop();
       version++;
       host?.remove();
       host = undefined;
       draw = undefined;
-      if (utter) {
-        utter = undefined;
-        window.speechSynthesis?.cancel();
-      }
     }
     function position() {
       if (!host) return;
@@ -126,14 +118,24 @@ export default defineContentScript({
         original = source;
       paint(() => panel().append(t("Translating…", "翻译中…")));
       try {
-        const r = await rpc<Result & { saved: string[] }>("translate", {
+        const r = await rpc<Result & { saved: string[]; target: Target }>("translate", {
           source: original,
           target,
         });
         if (id !== version) return;
         const saved = new Set(r.saved);
+        const details = new Map<string, Promise<Sense[]>>();
         paint(() => {
           const n = panel();
+          const report = (e: unknown) => {
+            n.append(node("p", explain(e, p.ui)));
+            position();
+          };
+          const pronounce = (text: string) => {
+            const button = reader.button(text, r.sourceLanguage, t("Pronounce ", "朗读 ") + text, report);
+            button.classList.add("word-read");
+            return button;
+          };
           n.append(node("p", r.translation));
           if (r.words.length)
             n.append(node("h3", t("Key vocabulary", "重点词汇")));
@@ -141,13 +143,67 @@ export default defineContentScript({
             const row = node("div"),
               name = node("span");
             row.className = "word";
-            name.append(node("b", word.term), " · " + word.meaning);
+            name.append(node("b", word.term));
+            if (word.ipa) {
+              const ipa = node("small", word.ipa);
+              name.append(" ", ipa, pronounce(word.term));
+            }
+            name.append(" · " + word.meaning);
+            const body = node("div");
+            body.className = "word-details";
+            body.hidden = true;
+            function load() {
+              let request = details.get(word.term);
+              if (!request) {
+                request = rpc<Sense[]>("details", {
+                  term: word.term, meaning: word.meaning, source: original, target: r.target,
+                }).catch(e => {
+                  details.delete(word.term);
+                  throw e;
+                });
+                details.set(word.term, request);
+              }
+              return request;
+            }
+            async function expand() {
+              body.hidden = false;
+              toggle.textContent = "▾";
+              toggle.setAttribute("aria-expanded", "true");
+              body.textContent = t("Loading…", "加载中…");
+              position();
+              try {
+                const senses = await load();
+                body.replaceChildren(renderSenses(senses, pronounce));
+                return senses;
+              } catch (e) {
+                body.textContent = explain(e, p.ui);
+                throw e;
+              } finally {
+                position();
+              }
+            }
+            const toggle = btn("▸", () => {
+              if (body.hidden) void expand().catch(() => {});
+              else {
+                body.hidden = true;
+                toggle.textContent = "▸";
+                toggle.setAttribute("aria-expanded", "false");
+                position();
+              }
+            });
+            toggle.setAttribute("aria-label", t("Meanings and examples for ", "释义和例句 ") + word.term);
+            toggle.setAttribute("aria-expanded", "false");
             const add = btn(saved.has(word.term) ? "✓" : "＋", async () => {
               add.disabled = true;
               try {
+                const senses = await expand();
                 await rpc("collect", {
                   entry: {
-                    ...word,
+                    senses,
+                    ipa: word.ipa,
+                    sourceLanguage: r.sourceLanguage,
+                    term: word.term,
+                    meaning: word.meaning,
                     source: original,
                     translation: r.translation,
                   },
@@ -168,92 +224,10 @@ export default defineContentScript({
                 ? t("Saved", "已收藏")
                 : t("Save ", "收藏 ") + word.term,
             );
-            row.append(name, add);
-            n.append(row);
+            row.append(toggle, name, add);
+            n.append(row, body);
           }
-          const read = btn("", async () => {
-            try {
-              if (p.speech === "openai") {
-                if (cloudAudio) {
-                  stopCloudAudio();
-                  return;
-                }
-                const audio = new AudioContext();
-                cloudAudio = audio;
-                read.setAttribute("aria-busy", "true");
-                try {
-                  await audio.resume();
-                  if (cloudAudio !== audio) return;
-                  const data = await rpc<string>("speak", { source: original });
-                  if (cloudAudio !== audio) return;
-                  const buffer = await audio.decodeAudioData(
-                    Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer,
-                  );
-                  if (cloudAudio !== audio) return;
-                  const player = audio.createBufferSource();
-                  player.buffer = buffer;
-                  player.connect(audio.destination);
-                  player.onended = () => {
-                    if (cloudAudio === audio) stopCloudAudio();
-                  };
-                  player.start();
-                } catch (e) {
-                  if (cloudAudio === audio) {
-                    stopCloudAudio();
-                    n.append(node("p", explain(e, p.ui)));
-                    position();
-                  }
-                } finally {
-                  read.removeAttribute("aria-busy");
-                }
-                return;
-              }
-              const speech = window.speechSynthesis,
-                u = new SpeechSynthesisUtterance(original);
-              speech.cancel();
-              utter = u;
-              u.lang = r.sourceLanguage;
-              u.voice = selectVoice(speech.getVoices(), r.sourceLanguage);
-              u.onend = () => {
-                if (utter === u) utter = undefined;
-              };
-              u.onerror = (e) => {
-                if (utter === u) {
-                  utter = undefined;
-                  if (!["canceled", "interrupted"].includes(e.error)) {
-                    n.append(node("p", explain("voice", p.ui)));
-                    position();
-                  }
-                }
-              };
-              speech.speak(u);
-            } catch {
-              n.append(node("p", explain("voice", p.ui)));
-              position();
-            }
-          });
-          read.className = "read";
-          read.title = t("Read original aloud", "朗读原文");
-          read.setAttribute("aria-label", read.title);
-          const svgNS = "http://www.w3.org/2000/svg";
-          const speaker = document.createElementNS(svgNS, "svg");
-          speaker.setAttribute("viewBox", "0 0 24 24");
-          speaker.setAttribute("width", "18");
-          speaker.setAttribute("height", "18");
-          speaker.setAttribute("aria-hidden", "true");
-          const outline = document.createElementNS(svgNS, "path");
-          outline.setAttribute(
-            "d",
-            "M3 9h4l5-4v14l-5-4H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14",
-          );
-          outline.setAttribute("fill", "none");
-          outline.setAttribute("stroke", "currentColor");
-          outline.setAttribute("stroke-width", "1.8");
-          outline.setAttribute("stroke-linecap", "round");
-          outline.setAttribute("stroke-linejoin", "round");
-          speaker.append(outline);
-          read.append(speaker);
-          n.append(read);
+          n.append(reader.button(original, r.sourceLanguage, t("Read original aloud", "朗读原文"), report));
         });
       } catch (e) {
         if (id === version) paint(() => panel().append(explain(e, p.ui)));
