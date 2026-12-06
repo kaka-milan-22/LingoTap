@@ -5,6 +5,14 @@ export default defineConfig({
     description: "Turn everyday browsing into English learning. Hear words in context and save them with examples for review.",
     permissions: ["storage", "contextMenus"],
     optional_host_permissions: ["https://*/*", "http://*/*"],
-    action: { default_title: "LingoTap" },
+    action: {
+      default_title: "LingoTap",
+      default_icon: {
+        16: "toolbar/16.png",
+        24: "toolbar/24.png",
+        32: "toolbar/32.png",
+        48: "toolbar/48.png",
+      },
+    },
   },
 });

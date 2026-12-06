@@ -266,17 +266,12 @@ export default defineContentScript({
     }
     ctx.addEventListener(
       document,
-      "pointerdown",
+      "click",
       (e) => {
-        if (e.target !== host && (e as PointerEvent).button === 0) close();
-      },
-      true,
-    );
-    ctx.addEventListener(
-      document,
-      "pointerup",
-      (e) => {
-        if (e.target !== host && (e as PointerEvent).button === 0) selection();
+        if (e.target === host || (e as MouseEvent).button !== 0) return;
+        const s = selected();
+        if (s) void activate(s.source, s.rect, false);
+        else close();
       },
       true,
     );
@@ -284,8 +279,7 @@ export default defineContentScript({
       document,
       "keyup",
       (e) => {
-        if ((e as KeyboardEvent).key === "Escape") close();
-        else if (
+        if (
           (e as KeyboardEvent).shiftKey &&
           (e as KeyboardEvent).key.startsWith("Arrow")
         )
@@ -306,14 +300,6 @@ export default defineContentScript({
       true,
     );
     ctx.addEventListener(window, "resize", position);
-    ctx.addEventListener(
-      document,
-      "scroll",
-      (e) => {
-        if (e.target !== host) close();
-      },
-      true,
-    );
     chrome.runtime.onMessage.addListener((m) => {
       if (m.type === "context") void activate(m.source, selected()?.rect, true);
       if (m.type === "updated") {

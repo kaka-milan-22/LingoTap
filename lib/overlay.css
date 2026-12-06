@@ -8,7 +8,7 @@
   --bg: #24272a;
   --text: #e9e7df;
   --muted: #c0c4be;
-  --line: #48504c;
+  --line: #474b4d;
   --accent: #b6d3be;
   color-scheme: dark;
   display: block;
@@ -20,15 +20,25 @@
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 5px 22px #0004;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px #0004, 0 2px 6px #0002;
   font:
-    14px/1.5 -apple-system,
+    14px/1.5 system-ui,
     BlinkMacSystemFont,
     "Inter",
     sans-serif;
   text-align: start;
   direction: ltr;
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .box:not(.light):has(> .result) {
+      background: rgb(30 33 39 / 70%);
+      backdrop-filter: blur(24px) saturate(115%);
+      border-color: rgb(255 255 255 / 18%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 12px 36px #0004, 0 2px 6px #0002;
+    }
+  }
 }
 .box.light {
   --bg: #fff;
@@ -40,6 +50,7 @@
 }
 .split {
   display: flex;
+  padding: 3px;
 }
 .split button + button {
   border-inline-start: 1px solid var(--line);
@@ -50,11 +61,16 @@ button {
   color: var(--accent);
   background: transparent;
   border: 0;
-  padding: 6px 10px;
+  padding: 7px 11px;
+  border-radius: 8px;
 }
 button:hover,
 button:focus-visible {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .menu {
   display: grid;
@@ -64,13 +80,18 @@ button:focus-visible {
   text-align: start;
 }
 .result {
-  width: min(360px, calc(100vw - 50px));
-  padding: 14px;
+  box-sizing: border-box;
+  width: min(396px, calc(100vw - 18px));
+  padding: 16px 18px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .result p {
   margin: 0 0 8px;
+}
+.result > p:first-child {
+  font-size: 17px;
+  line-height: 1.55;
 }
 .result h3 {
   font-weight: 600;
@@ -82,14 +103,14 @@ button:focus-visible {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding: 5px 0;
+  padding: 6px 0;
 }
 .word span {
   flex: 1;
 }
 .word b {
-  color: var(--accent);
+  color: var(--text);
+  font-weight: 650;
 }
 .read {
   display: inline-grid;
@@ -98,7 +119,8 @@ button:focus-visible {
   height: 32px;
   padding: 0;
   margin-top: 8px;
-  border-radius: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
 }
 .word small {
   color: var(--muted);
