@@ -257,7 +257,7 @@ export default defineContentScript({
         if (now) void run();
         else split();
       } catch {
-        close();
+        if (id === version) close();
       }
     }
     function selection() {

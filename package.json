@@ -1,15 +1,17 @@
 {
   "name": "lingotap",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
     "check": "wxt prepare && tsc --noEmit",
-    "zip": "wxt zip"
+    "zip": "wxt zip",
+    "test": "npm run build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/chrome": "^0.0.320",
     "typescript": "^5.9.3",
     "wxt": "^0.20.27"
