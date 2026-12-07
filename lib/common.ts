@@ -14,8 +14,10 @@ export type Prefs = {
   target: Target;
   theme: "dark" | "light";
   speech: "system" | "openai";
+  destination: string;
+  geminiConsent: boolean;
 };
-export type Config = Prefs & {
+export type Config = Omit<Prefs, "destination" | "geminiConsent"> & {
   provider: "openai" | "claude" | "gemini" | "custom";
   base: string;
   model: string;
@@ -33,9 +35,28 @@ export const defaults: Config = {
   model: "gpt-4o-mini",
   key: "",
 };
-export function prefs({ ui, target, theme, speech }: Prefs): Prefs {
-  return { ui, target, theme, speech };
+export function destination(c: Config) {
+  if (c.provider === "openai") return "OpenAI";
+  if (c.provider === "claude") return "Anthropic";
+  if (c.provider === "gemini") return "Google Gemini";
+  try {
+    return endpoint(c).origin;
+  } catch {
+    return "";
+  }
 }
+export function prefs(c: Config, geminiConsent = false): Prefs {
+  const { ui, target, theme, speech } = c;
+  return { ui, target, theme, speech, destination: destination(c),
+    geminiConsent: c.provider !== "gemini" || geminiConsent };
+}
+export const privacyURL = "https://github.com/kaka-milan-22/LingoTap/blob/code/PRIVACY.md";
+export const geminiConsentKey = "geminiDataNoticeV1";
+export const geminiTermsURL = "https://ai.google.dev/gemini-api/terms";
+export const geminiNotice = [
+  "LingoTap cannot verify billing for your Gemini API key. Under Google's unpaid-service terms, Google may use inputs and responses to improve its products, and human reviewers may review them. Do not send personal, sensitive, or confidential information through unpaid Gemini API access.",
+  "LingoTap 无法核实你的 Gemini API Key 是否已启用计费。按 Google 的未付费服务条款，Google 可能使用输入和回复来改进产品，人工审核人员也可能查看这些内容。请勿通过未付费的 Gemini API 发送个人、敏感或机密信息。",
+] as const;
 export function lang(target: Target, ui: Prefs["ui"]) {
   return languages[target][ui === "en" ? 0 : 1];
 }
@@ -169,6 +190,18 @@ const messages: Record<string, [string, string]> = {
   unknown: [
     "Operation failed. Reload the page and retry.",
     "操作失败。请刷新后重试。",
+  ],
+  destination: [
+    "The translation destination changed or is missing. Check Settings and select the text again.",
+    "翻译发送目标已更改或尚未配置。请检查设置并重新划词。",
+  ],
+  geminiConsent: [
+    "Review the Gemini data notice before sending text.",
+    "发送文本前，请先阅读并确认 Gemini 数据提示。",
+  ],
+  localVoice: [
+    "No local system voice matches this language. Install a local voice and try again.",
+    "没有匹配此语言的本地系统语音。请安装本地语音后重试。",
   ],
   voice: [
     "Speech unavailable. Check the installed system voices.",

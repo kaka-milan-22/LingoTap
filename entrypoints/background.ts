@@ -1,6 +1,8 @@
 import {
   check,
   defaults,
+  destination,
+  geminiConsentKey,
   identity,
   languages,
   prefs,
@@ -19,8 +21,18 @@ export default defineBackground(() => {
       ...(await chrome.storage.local.get("config")).config,
     };
   }
-  const title = (c: Config) =>
-    c.ui === "en" ? "Translate selection" : "翻译选中文字";
+  async function hasGeminiConsent() {
+    return (await chrome.storage.local.get(geminiConsentKey))[geminiConsentKey] === true;
+  }
+  async function allowText(c: Config) {
+    if (c.provider === "gemini" && !(await hasGeminiConsent()))
+      throw Error("geminiConsent");
+  }
+  const title = (c: Config) => {
+    const label = c.ui === "en" ? "Translate selection" : "翻译选中文字";
+    const to = destination(c);
+    return to ? label + " → " + to : label;
+  };
   chrome.runtime.onInstalled.addListener(async () => {
     await chrome.contextMenus.removeAll();
     chrome.contextMenus.create({
@@ -56,7 +68,11 @@ export default defineBackground(() => {
         sender.url?.split("#")[0] === chrome.runtime.getURL("options.html");
       switch (m.type) {
         case "prefs":
-          return prefs(c);
+          return prefs(c, await hasGeminiConsent());
+        case "acceptGemini":
+          if (!trusted && c.provider !== "gemini") throw Error("destination");
+          await chrome.storage.local.set({ [geminiConsentKey]: true });
+          return;
         case "translate": {
           if (
             typeof m.source !== "string" ||
@@ -64,6 +80,8 @@ export default defineBackground(() => {
             !Object.hasOwn(languages, m.target ?? c.target)
           )
             throw Error("format");
+          if (m.destination !== destination(c)) throw Error("destination");
+          await allowText(c);
           const result = await translate(c, m.source, m.target ?? c.target);
           const keys = new Set((await entries()).filter(e => e.senses?.length).map(identity));
           const saved = result.words
@@ -76,6 +94,8 @@ export default defineBackground(() => {
         case "details":
           if (![m.term, m.source, m.meaning].every(s => typeof s === "string" && s.trim()) ||
               !Object.hasOwn(languages, m.target)) throw Error("format");
+          if (m.destination !== destination(c)) throw Error("destination");
+          await allowText(c);
           return wordDetails(c, m.source, m.term, m.target, m.meaning);
         case "speak":
           return synthesize(c, m.source);
@@ -84,17 +104,18 @@ export default defineBackground(() => {
       }
       if (!trusted) throw Error("unknown");
       switch (m.type) {
-        case "config":
-          return c;
+        case "settings":
+          return { config: c, geminiAccepted: await hasGeminiConsent() };
         case "save": {
           const next = m.config as Config;
           // Preferences may be saved before credentials are configured.
           await chrome.storage.local.set({ config: next });
           await chrome.contextMenus.update("translate", { title: title(next) });
+          const nextPrefs = prefs(next, await hasGeminiConsent());
           for (const tab of await chrome.tabs.query({}))
             if (tab.id != null)
               void chrome.tabs
-                .sendMessage(tab.id, { type: "updated", prefs: prefs(next) })
+                .sendMessage(tab.id, { type: "updated", prefs: nextPrefs })
                 .catch(() => {});
           return;
         }
@@ -102,6 +123,7 @@ export default defineBackground(() => {
           return listModels(m.config);
         case "test":
           check(m.config);
+          await allowText(m.config);
           return translate(
             m.config,
             "The network connection is stable.",

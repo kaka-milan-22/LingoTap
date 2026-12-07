@@ -4,6 +4,8 @@ import css from "../lib/overlay.css?inline";
 import {
   defaults,
   explain,
+  geminiNotice,
+  geminiTermsURL,
   lang,
   languages,
   prefs,
@@ -92,7 +94,7 @@ export default defineContentScript({
         );
         arrow.setAttribute("aria-expanded", String(open));
         bar.append(
-          btn(t("Translate", "翻译"), () => void run()),
+          btn(translateLabel(), () => void run()),
           arrow,
         );
         box.append(bar);
@@ -105,22 +107,56 @@ export default defineContentScript({
         }
       });
     }
+    function translateLabel() {
+      const label = t("Translate", "翻译");
+      return p.destination ? label + " → " + p.destination : label;
+    }
+    function confirmGemini(target?: Target) {
+      paint(() => {
+        const n = panel();
+        const terms = document.createElement("a");
+        terms.href = geminiTermsURL;
+        terms.target = "_blank";
+        terms.rel = "noopener noreferrer";
+        terms.textContent = t("Gemini API terms", "Gemini API 条款");
+        const accept = btn(t("Continue with Google Gemini", "继续使用 Google Gemini"), async () => {
+          accept.disabled = true;
+          const id = version;
+          try {
+            await rpc("acceptGemini");
+            if (id === version) void run(target, true);
+          } catch (e) {
+            if (id === version) paint(() => panel().append(explain(e, p.ui)));
+          }
+        });
+        n.append(node("p", geminiNotice[p.ui === "en" ? 0 : 1]), terms);
+        const actions = node("p");
+        actions.append(accept, " ", btn(t("Cancel", "取消"), close));
+        n.append(actions);
+      });
+    }
     function panel() {
       const n = node("div");
       n.className = "result";
       box.append(n);
       return n;
     }
-    async function run(target?: Target) {
+    async function run(target?: Target, confirmed = false) {
+      if (!confirmed && !p.geminiConsent) {
+        confirmGemini(target);
+        return;
+      }
       // Chrome may populate the voice catalog asynchronously on its first call.
       window.speechSynthesis?.getVoices();
       const id = ++version,
-        original = source;
+        original = source,
+        destination = confirmed ? "Google Gemini" : p.destination;
       paint(() => panel().append(t("Translating…", "翻译中…")));
       try {
         const r = await rpc<Result & { saved: string[]; target: Target }>("translate", {
           source: original,
           target,
+          destination,
         });
         if (id !== version) return;
         const saved = new Set(r.saved);
@@ -156,7 +192,7 @@ export default defineContentScript({
               let request = details.get(word.term);
               if (!request) {
                 request = rpc<Sense[]>("details", {
-                  term: word.term, meaning: word.meaning, source: original, target: r.target,
+                  term: word.term, meaning: word.meaning, source: original, target: r.target, destination,
                 }).catch(e => {
                   details.delete(word.term);
                   throw e;
@@ -230,7 +266,9 @@ export default defineContentScript({
           n.append(reader.button(original, r.sourceLanguage, t("Read original aloud", "朗读原文"), report));
         });
       } catch (e) {
-        if (id === version) paint(() => panel().append(explain(e, p.ui)));
+        if (id !== version) return;
+        if (e instanceof Error && e.message === "geminiConsent") confirmGemini(target);
+        else paint(() => panel().append(explain(e, p.ui)));
       }
     }
     function selected() {
@@ -303,6 +341,7 @@ export default defineContentScript({
     chrome.runtime.onMessage.addListener((m) => {
       if (m.type === "context") void activate(m.source, selected()?.rect, true);
       if (m.type === "updated") {
+        if (m.prefs.destination !== p.destination) close();
         p = m.prefs;
         if (draw) paint(draw);
       }

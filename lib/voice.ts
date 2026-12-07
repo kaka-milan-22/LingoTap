@@ -8,7 +8,7 @@ export function selectVoice(voices: SpeechSynthesisVoice[], language: string) {
   let best: SpeechSynthesisVoice | null = null;
   let bestScore = -Infinity;
   for (const voice of voices) {
-    if (characterVoice.test(voice.name)) continue;
+    if (voice.localService !== true || characterVoice.test(voice.name)) continue;
     let locale: Intl.Locale;
     try {
       locale = new Intl.Locale(voice.lang.replace(/_/g, "-"));

@@ -73,12 +73,18 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
           }
           return;
         }
-        const speech = window.speechSynthesis,
-          u = new SpeechSynthesisUtterance(text);
+        const speech = window.speechSynthesis;
+        const voice = selectVoice(speech.getVoices(), language || navigator.language);
+        if (!voice) {
+          stop();
+          onError("localVoice");
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(text);
         speech.cancel();
         utter = u;
-        u.lang = language;
-        u.voice = selectVoice(speech.getVoices(), language);
+        u.lang = voice.lang;
+        u.voice = voice;
         u.onstart = () => {
           if (utter === u) playing();
         };

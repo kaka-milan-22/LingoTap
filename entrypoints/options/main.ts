@@ -3,6 +3,11 @@ import { createReader } from "../../lib/reader";
 import { renderSenses } from "../../lib/senses";
 import {
   defaults,
+  destination,
+  geminiNotice,
+  geminiConsentKey,
+  geminiTermsURL,
+  privacyURL,
   endpoint,
   check,
   explain,
@@ -31,6 +36,20 @@ function options(id: string, values: string[][]) {
 function label(id: string, en: string, zh: string) {
   field(id).closest("label")!.firstElementChild!.textContent = t(en, zh);
 }
+function renderPrivacy() {
+  const to = destination(draft) || t("configured API", "配置的 API");
+  el("#dataNotice").textContent = t(
+    `Translation sends selected text, target language, model ID, and API credentials (if set) to ${to}. Expanding or saving vocabulary may also send the original context, word, and meaning. Load Models sends API credentials without page text. Test Translation sends a sample sentence. Save stores the settings on this device. Use a service authorized to process your text. The service's policies apply.`,
+    `翻译会将选中文字、目标语言、Model ID 和 API 凭据（如已填写）发送至 ${to}。展开释义或收藏词汇也可能发送原文上下文、词汇和释义。加载模型会发送 API 凭据，且不包含网页文本。测试翻译会发送示例句。保存会把设置存储在本机。请使用获准处理这些文本的服务，并遵守该服务的政策。`,
+  );
+  const link = el<HTMLAnchorElement>("#privacyPolicy");
+  link.href = privacyURL;
+  link.textContent = t("Privacy Policy", "隐私政策");
+  const gemini = el<HTMLAnchorElement>("#geminiTerms");
+  gemini.hidden = draft.provider !== "gemini";
+  gemini.href = geminiTermsURL;
+  gemini.textContent = t("Gemini API terms", "Gemini API 条款");
+}
 function render() {
   const book = location.hash === "#book";
   document.documentElement.lang = draft.ui === "en" ? "en" : "zh-CN";
@@ -56,13 +75,15 @@ function render() {
   label("speechKey", "OpenAI speech API key", "朗读用 OpenAI API Key");
   options("speech", [
     ["system", t("System voice", "系统语音")],
-    ["openai", t("OpenAI · Natural (Marin)", "OpenAI · 自然语音（Marin）")],
+    ["openai", t("OpenAI · AI-generated voice (Marin)", "OpenAI · AI 生成语音（Marin）")],
   ]);
   el("#speechKeyRow").hidden =
     draft.speech !== "openai" || draft.provider === "openai";
   field("speechKey").value = draft.speechKey;
-  el("#speechNote").hidden = draft.speech !== "openai";
-  el("#speechNote").textContent = t(
+  el("#speechNote").textContent = draft.speech === "system" ? t(
+    "System voice plays on this device when a matching local voice is available.",
+    "有匹配的本地语音时，系统语音仅在本机朗读。",
+  ) : t(
     "Clicking the speaker sends the selected text to OpenAI to generate AI speech. API usage charges apply.",
     "点击喇叭会将选中原文发送给 OpenAI 生成 AI 语音，按 API 用量计费。",
   );
@@ -102,6 +123,7 @@ function render() {
     el<HTMLInputElement>("#key").type === "password"
       ? t("Show", "显示")
       : t("Hide", "隐藏");
+  renderPrivacy();
   el("#save").textContent = t("Save", "保存");
   el("#test").textContent = t("Test Translation", "测试翻译");
   el("#export").textContent = t("Export JSON", "导出 JSON");
@@ -122,6 +144,7 @@ el("form").oninput = (e) => {
   draft = { ...draft, [f.id]: f.value };
   el("#status").textContent = "";
   if (f.tagName === "SELECT") render();
+  else if (f.id === "base") renderPrivacy();
 };
 el("#show").onclick = () => {
   const key = el<HTMLInputElement>("#key");
@@ -252,6 +275,9 @@ async function submit(test: boolean) {
   button.disabled = true;
   try {
     if (test) check(c);
+    // A native confirmation keeps the permissions request in the click gesture.
+    const confirmGemini = test && c.provider === "gemini" && !geminiAccepted;
+    if (confirmGemini && !window.confirm(geminiNotice[draft.ui === "en" ? 0 : 1])) return;
     const origins = new Set<string>();
     if (test || c.provider === "custom" || c.key)
       origins.add(endpoint(c).origin + "/*");
@@ -263,6 +289,10 @@ async function submit(test: boolean) {
     if (origins.size) {
       if (!(await chrome.permissions.request({ origins: [...origins] })))
         throw Error("permission");
+    }
+    if (confirmGemini) {
+      await rpc("acceptGemini");
+      geminiAccepted = true;
     }
     if (test) {
       el("#status").textContent = t("Translating…", "翻译中…");
@@ -372,11 +402,15 @@ window.onhashchange = () => {
   el("#bookStatus").textContent = "";
   render();
 };
-chrome.storage.onChanged.addListener((changes) => {
+let geminiAccepted = false;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[geminiConsentKey])
+    geminiAccepted = changes[geminiConsentKey].newValue === true;
   if (changes.entries && location.hash === "#book") void showBook();
 });
-rpc<Config>("config")
-  .then((c) => {
+rpc<{ config: Config; geminiAccepted: boolean }>("settings")
+  .then(({ config: c, geminiAccepted: accepted }) => {
+    geminiAccepted = accepted;
     saved = c;
     draft = { ...c };
     render();

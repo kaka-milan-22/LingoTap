@@ -147,3 +147,6 @@ button:focus-visible {
   display: block;
   color: var(--muted);
 }
+
+.result a { color: inherit; }
+.split button:first-child { overflow-wrap: anywhere; }
