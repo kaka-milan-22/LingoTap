@@ -6,7 +6,7 @@
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.3/lingotap-1.0.3-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.3/lingotap-1.0.3-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a> · <a href="PRIVACY.md">Privacy Policy</a></p>
 
 <p align="center"><sub>Desktop Chrome · Manifest V3 · 8 target languages · <a href="LICENSE">MIT License</a></sub></p>
 
