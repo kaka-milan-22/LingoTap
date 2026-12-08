@@ -6,7 +6,7 @@
 
 <p align="center">在网页上选中一句话，查看译文，听原文发音。<br>把生词和例句一起收藏，下次复习时还能看到它在原文里的用法。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.3/lingotap-1.0.3-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.4/lingotap-1.0.4-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
 
 <p align="center"><sub>桌面 Chrome · Manifest V3 · 8 种目标语言 · <a href="LICENSE">MIT 许可证</a></sub></p>
 
@@ -24,7 +24,7 @@ LingoTap 基于 WXT 和 TypeScript，默认使用 English UI、简体中文译�
 
 ### 安装 Chrome 扩展
 
-1. **下载并解压** [LingoTap v1.0.3 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.3/lingotap-1.0.3-chrome.zip)。把解压目录放在准备长期保留的位置，Chrome 会从那里加载扩展。
+1. **下载并解压** [LingoTap v1.0.4 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.4/lingotap-1.0.4-chrome.zip)。把解压目录放在准备长期保留的位置，Chrome 会从那里加载扩展。
 2. **加载扩展。** 打开 `chrome://extensions`，开启 **Developer mode**，点 **Load unpacked**，选择包含 `manifest.json` 的目录。
 3. **打开设置。** 在扩展菜单中固定 LingoTap，点击工具栏图标，再选择 **Settings**。
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.3-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.4-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
 
 ### 首次翻译
 
