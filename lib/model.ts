@@ -20,8 +20,7 @@ async function request(
     headers.set("x-api-key", c.key);
     headers.set("anthropic-version", "2023-06-01");
     headers.set("anthropic-dangerous-direct-browser-access", "true");
-  } else if (c.provider === "gemini") headers.set("x-goog-api-key", c.key);
-  else if (c.key) headers.set("Authorization", "Bearer " + c.key);
+  } else if (c.key) headers.set("Authorization", "Bearer " + c.key);
   let response: Response;
   try {
     response = await fetch(url, {
@@ -53,23 +52,20 @@ function ensureSuccess(response: Response) {
 export async function listModels(c: Config): Promise<string[]> {
   if (c.provider !== "custom" && !c.key.trim()) throw Error("key");
   const url = endpoint(c, "models");
-  const gemini = c.provider === "gemini";
   const ids = new Set<string>(),
     cursors = new Set<string>();
   for (;;) {
     const response = await request(c, url, { method: "GET" });
     ensureSuccess(response);
     const payload = await response.json().catch(() => null);
-    const rows = gemini ? payload?.models : payload?.data;
+    const rows = payload?.data;
     if (!Array.isArray(rows)) throw Error("modelList");
     for (const row of rows) {
-      const id = gemini ? row?.name : row?.id;
+      const id = row?.id;
       if (typeof id === "string" && id.trim())
-        ids.add(gemini ? id.replace(/^models\//, "") : id);
+        ids.add(id);
     }
-    const next = gemini
-      ? payload.nextPageToken
-      : c.provider === "claude" && payload.has_more
+    const next = c.provider === "claude" && payload.has_more
         ? payload.last_id
         : null;
     if (!next) {
@@ -78,7 +74,7 @@ export async function listModels(c: Config): Promise<string[]> {
     }
     if (typeof next !== "string" || cursors.has(next)) throw Error("modelList");
     cursors.add(next);
-    url.searchParams.set(gemini ? "pageToken" : "after_id", next);
+    url.searchParams.set("after_id", next);
   }
   if (!ids.size) throw Error("modelList");
   return [...ids].sort();
@@ -112,21 +108,6 @@ async function requestJSON(c: Config, source: string, instruction: string) {
       p.content
         .filter((b: { type: string }) => b.type === "text")
         .map((b: { text: string }) => b.text)
-        .join("");
-  } else if (c.provider === "gemini") {
-    const id = model.replace(/^models\//, "");
-    response = await post(
-      "models/" + encodeURIComponent(id) + ":generateContent",
-      {
-        contents: [
-          { role: "user", parts: [{ text: instruction }, { text: source }] },
-        ],
-      },
-    );
-    readText = (p) =>
-      p.candidates[0].content.parts
-        .filter((part: { thought?: boolean }) => !part.thought)
-        .map((part: { text?: string }) => part.text ?? "")
         .join("");
   } else {
     // Keep Chat Completions for existing integrations, including compatible gateways.

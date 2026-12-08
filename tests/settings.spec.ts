@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { defaults, privacyURL } from "../lib/common";
 
-test("Settings explains the destination and gates the first Gemini Test Translation", async ({ page }) => {
+test("Settings explains the destination and binds custom keys to their origin", async ({ page }) => {
   const origin = "http://settings.lingotap.test";
   const build = resolve(".output/chrome-mv3");
   const calls: string[] = [];
@@ -14,7 +14,7 @@ test("Settings explains the destination and gates the first Gemini Test Translat
     calls.push(type);
     if (type === "settings") return {
       ok: true,
-      value: { config: { ...defaults, provider: "gemini", model: "gemini-test", key: "test-only" }, geminiAccepted: false },
+      value: { config: { ...defaults, provider: "openai", model: "fixture", key: "test-only" } },
     };
     if (type === "test") return { ok: true, value: { translation: "Test response" } };
     return { ok: true };
@@ -30,22 +30,14 @@ test("Settings explains the destination and gates the first Gemini Test Translat
   await page.goto(origin + "/options.html");
   const privacy = page.getByRole("link", { name: "Privacy Policy" });
   await expect(privacy).toHaveAttribute("href", privacyURL);
-  await expect(page.locator("#dataNotice")).toContainText("Google Gemini");
+  await expect(page.locator("#dataNotice")).toContainText("OpenAI");
   await expect(page.locator("#dataNotice")).toContainText("original context");
 
   const run = page.getByRole("button", { name: "Test Translation" });
-  page.once("dialog", async (dialog) => {
-    expect(dialog.message()).toContain("cannot verify billing");
-    await dialog.dismiss();
-  });
-  await run.click();
-  expect(calls).toEqual(["settings"]);
-  page.once("dialog", (dialog) => dialog.accept());
+  await expect(page.locator("#provider option")).toHaveCount(3);
   await run.click();
   await expect(page.getByText("Test response")).toBeVisible();
-  await run.click();
-  await expect.poll(() => calls).toEqual(["settings", "acceptGemini", "test", "test"]);
-
+  expect(calls).toEqual(["settings", "test"]);
   await page.locator("#ui").selectOption("zh");
   await expect(page.getByRole("link", { name: "隐私政策" })).toBeVisible();
   await page.locator("#provider").selectOption("custom");

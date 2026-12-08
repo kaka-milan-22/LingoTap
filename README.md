@@ -6,7 +6,7 @@
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.5/lingotap-1.0.5-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a> · <a href="PRIVACY.md">Privacy Policy</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.6/lingotap-1.0.6-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a> · <a href="PRIVACY.md">Privacy Policy</a></p>
 
 <p align="center"><sub>Desktop Chrome · Manifest V3 · 8 target languages · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -24,7 +24,7 @@ Built with WXT and TypeScript, LingoTap defaults to an English interface, Simpli
 
 ### Install the Chrome extension
 
-1. **Download and extract** the [LingoTap v1.0.5 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.5/lingotap-1.0.5-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
+1. **Download and extract** the [LingoTap v1.0.6 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.6/lingotap-1.0.6-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
 2. **Load the extension.** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Choose the folder containing `manifest.json`.
 3. **Open Settings.** Pin LingoTap in the extensions menu, click its toolbar icon, then select **Settings**.
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.5-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.6-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
 ### First translation
 
@@ -52,7 +52,6 @@ Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `
 | --- | --- | --- |
 | OpenAI | GPT text models available to your key. The initial model ID is `gpt-4o-mini`. | Chat Completions, with a Responses API retry when the service reports an endpoint mismatch |
 | Claude (Anthropic) | Claude Haiku, Sonnet, and Opus models available to your key | Messages API |
-| Gemini (Google) | Gemini Flash and Pro models that support text output through `generateContent` | Gemini API |
 | Custom (OpenAI-compatible) | Text models served by a compatible gateway or local server | Chat Completions at the configured base URL, e.g. `http://localhost:11434/v1` |
 
 **Load Models** reads the provider’s catalog using your key. Pick a model that generates text and can return the requested JSON. Catalogs can also contain embedding and audio models. If a gateway omits `GET /models`, enter its model ID manually. Remote custom endpoints use HTTPS. HTTP is supported on localhost.

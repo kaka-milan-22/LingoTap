@@ -4,9 +4,6 @@ import { renderSenses } from "../../lib/senses";
 import {
   defaults,
   destination,
-  geminiNotice,
-  geminiConsentKey,
-  geminiTermsURL,
   privacyURL,
   endpoint,
   check,
@@ -45,10 +42,6 @@ function renderPrivacy() {
   const link = el<HTMLAnchorElement>("#privacyPolicy");
   link.href = privacyURL;
   link.textContent = t("Privacy Policy", "隐私政策");
-  const gemini = el<HTMLAnchorElement>("#geminiTerms");
-  gemini.hidden = draft.provider !== "gemini";
-  gemini.href = geminiTermsURL;
-  gemini.textContent = t("Gemini API terms", "Gemini API 条款");
 }
 function render() {
   const book = location.hash === "#book";
@@ -114,7 +107,6 @@ function render() {
   options("provider", [
     ["openai", "OpenAI"],
     ["claude", "Claude (Anthropic)"],
-    ["gemini", "Gemini (Google)"],
     ["custom", t("Custom (OpenAI-compatible)", "自定义（兼容 OpenAI）")],
   ]);
   for (const k of ["model", "base", "key"] as const) field(k).value = draft[k];
@@ -282,9 +274,6 @@ async function submit(test: boolean) {
   button.disabled = true;
   try {
     if (test) check(c);
-    // A native confirmation keeps the permissions request in the click gesture.
-    const confirmGemini = test && c.provider === "gemini" && !geminiAccepted;
-    if (confirmGemini && !window.confirm(geminiNotice[draft.ui === "en" ? 0 : 1])) return;
     const origins = new Set<string>();
     if (test || c.provider === "custom" || c.key)
       origins.add(endpoint(c).origin + "/*");
@@ -296,10 +285,6 @@ async function submit(test: boolean) {
     if (origins.size) {
       if (!(await chrome.permissions.request({ origins: [...origins] })))
         throw Error("permission");
-    }
-    if (confirmGemini) {
-      await rpc("acceptGemini");
-      geminiAccepted = true;
     }
     if (test) {
       el("#status").textContent = t("Translating…", "翻译中…");
@@ -409,15 +394,11 @@ window.onhashchange = () => {
   el("#bookStatus").textContent = "";
   render();
 };
-let geminiAccepted = false;
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes[geminiConsentKey])
-    geminiAccepted = changes[geminiConsentKey].newValue === true;
-  if (changes.entries && location.hash === "#book") void showBook();
+  if (area === "local" && changes.entries && location.hash === "#book") void showBook();
 });
-rpc<{ config: Config; geminiAccepted: boolean }>("settings")
-  .then(({ config: c, geminiAccepted: accepted }) => {
-    geminiAccepted = accepted;
+rpc<{ config: Config }>("settings")
+  .then(({ config: c }) => {
     saved = c;
     draft = { ...c };
     render();

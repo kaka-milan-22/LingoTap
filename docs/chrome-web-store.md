@@ -1,6 +1,6 @@
 # LingoTap · Chrome Web Store submission pack
 
-Release candidate v1.0.5. Browser regression tests use fixture responses. Live provider access and Developer Dashboard approval are separate checks.
+Release candidate v1.0.6. Browser regression tests use fixture responses. Live provider access and Developer Dashboard approval are separate checks.
 
 ## Store listing · English
 
@@ -18,7 +18,7 @@ Select a word, sentence, or passage on a webpage and translate it in place. Use 
 
 Translate into English, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, Korean, Spanish, Italian, or French. Explore contextual meanings, pronunciation guidance when available, and example sentences. Listen with a browser-provided voice or enable optional AI-generated speech from OpenAI. Save words with their original context and translations, and back up or restore your vocabulary with JSON.
 
-Translation requires a configured model service. Bring your own OpenAI, Anthropic, or Google Gemini API key, or configure an OpenAI-compatible gateway or local server. When you request translation or vocabulary details, LingoTap sends the relevant text to that service. When you use OpenAI speech, LingoTap sends the text you choose to hear to OpenAI. Provider charges may apply.
+Translation requires a configured model service. Bring your own OpenAI or Anthropic API key, or configure an OpenAI-compatible gateway or local server. When you request translation or vocabulary details, LingoTap sends the relevant text to that service. When you use OpenAI speech, LingoTap sends the text you choose to hear to OpenAI. Provider charges may apply.
 
 ## Privacy practices · English
 
@@ -66,7 +66,7 @@ Certify the Dashboard data-use statements only after validating the distributed 
 | Action | Destination and payload |
 |---|---|
 | Select text | Inline script reads the active selection and its position. It requests non-secret UI preferences from the service worker. Selection alone does not invoke the provider. |
-| Translate or choose the context-menu action | Background worker sends selected text, model and a prompt that includes the target language to OpenAI, Anthropic, Google Gemini API or the configured OpenAI-compatible host. OpenAI uses Chat Completions with a conditional Responses fallback. Only the fallback explicitly sets store:false, which is not a guarantee of zero retention. |
+| Translate or choose the context-menu action | Background worker sends selected text, model and a prompt that includes the target language to OpenAI, Anthropic or the configured OpenAI-compatible host. OpenAI uses Chat Completions with a conditional Responses fallback. Only the fallback explicitly sets store:false, which is not a guarantee of zero retention. |
 | Expand meanings or save a word | Vocabulary details can send original text, selected term and contextual meaning to the model. Saving may first request those details. The word, contextual source, translation and generated details are stored locally. |
 | Load Models / Test | Load Models sends an authenticated model catalog request and no page text. Test sends the fixed sentence “The network connection is stable.” Save requests host access and writes settings without calling the provider. |
 | System voice | The extension selects a matching localService voice. When none is available it stops playback and prompts the user to install a local voice. |
@@ -81,7 +81,6 @@ Open Settings, select a provider authorized to process the sample text, enter a 
 
 ## Open distribution questions
 
-The package retains the built-in Gemini integration. Google's Gemini API terms restrict purpose, audience and geography, including use in clients likely to be accessed by minors. They also distinguish paid and unpaid data processing. Confirm that the intended public distribution and data flows qualify before submitting the Dashboard certification. The first-use notice discloses restrictions to users. It cannot establish publisher eligibility.
 
 Verify the live provider and reviewer setup, then complete the publisher account, privacy fields and distribution settings in the Developer Dashboard.
 
@@ -89,4 +88,4 @@ Verify the live provider and reviewer setup, then complete the publisher account
 
 - [Manifest config](https://github.com/kaka-milan-22/LingoTap/blob/code/wxt.config.ts) · [Content script](https://github.com/kaka-milan-22/LingoTap/blob/code/entrypoints/content.ts) · [Background](https://github.com/kaka-milan-22/LingoTap/blob/code/entrypoints/background.ts) · [API client](https://github.com/kaka-milan-22/LingoTap/blob/code/lib/model.ts) · [Endpoint validation](https://github.com/kaka-milan-22/LingoTap/blob/code/lib/common.ts) · [Voice selection](https://github.com/kaka-milan-22/LingoTap/blob/code/lib/voice.ts) · [Settings](https://github.com/kaka-milan-22/LingoTap/blob/code/entrypoints/options/main.ts)
 - [CWS policies](https://developer.chrome.com/docs/webstore/program-policies/policies) · [Privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) · [Limited Use](https://developer.chrome.com/docs/webstore/program-policies/limited-use) · [Review process](https://developer.chrome.com/docs/webstore/review-process) · [Listing and asset sizes](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) · [Registration](https://developer.chrome.com/docs/webstore/register/)
-- [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [OpenAI text-to-speech disclosure](https://developers.openai.com/api/docs/guides/text-to-speech) · [Web Speech localService](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService)
+- [OpenAI text-to-speech disclosure](https://developers.openai.com/api/docs/guides/text-to-speech) · [Web Speech localService](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService)

@@ -6,7 +6,7 @@
 
 <p align="center">在网页上选中一句话，查看译文，听原文发音。<br>把生词和例句一起收藏，下次复习时还能看到它在原文里的用法。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.5/lingotap-1.0.5-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.6/lingotap-1.0.6-chrome.zip">下载 Chrome 扩展</a> · <a href="#安装">安装指南</a> · <a href="#支持的-llm-模型">支持的模型</a></p>
 
 <p align="center"><sub>桌面 Chrome · Manifest V3 · 8 种目标语言 · <a href="LICENSE">MIT 许可证</a></sub></p>
 
@@ -24,7 +24,7 @@ LingoTap 基于 WXT 和 TypeScript，默认使用 English UI、简体中文译�
 
 ### 安装 Chrome 扩展
 
-1. **下载并解压** [LingoTap v1.0.5 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.5/lingotap-1.0.5-chrome.zip)。把解压目录放在准备长期保留的位置，Chrome 会从那里加载扩展。
+1. **下载并解压** [LingoTap v1.0.6 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.6/lingotap-1.0.6-chrome.zip)。把解压目录放在准备长期保留的位置，Chrome 会从那里加载扩展。
 2. **加载扩展。** 打开 `chrome://extensions`，开启 **Developer mode**，点 **Load unpacked**，选择包含 `manifest.json` 的目录。
 3. **打开设置。** 在扩展菜单中固定 LingoTap，点击工具栏图标，再选择 **Settings**。
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.5-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.6-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
 
 ### 首次翻译
 
@@ -52,7 +52,6 @@ npm run zip
 | --- | --- | --- |
 | OpenAI | 当前 Key 可用的 GPT 文本模型。初始 Model ID 为 `gpt-4o-mini`。 | Chat Completions；服务提示接口不兼容时尝试 Responses API |
 | Claude (Anthropic) | 当前 Key 可用的 Claude Haiku、Sonnet 和 Opus 模型 | Messages API |
-| Gemini (Google) | 支持通过 `generateContent` 输出文本的 Gemini Flash 和 Pro 模型 | Gemini API |
 | Custom (OpenAI-compatible) | 兼容网关或本地服务提供的文本模型 | 在指定的 API Base URL 调用 Chat Completions，例如 `http://localhost:11434/v1` |
 
 **Load Models** 使用当前 Key 获取服务商的模型目录。翻译时请选择能生成文本并按提示返回 JSON 的模型。目录中也可能包含 embedding 或音频模型。如果网关未提供 `GET /models`，可手动填写 Model ID。远端自定义服务使用 HTTPS，localhost 支持 HTTP。

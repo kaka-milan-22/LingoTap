@@ -4,8 +4,6 @@ import css from "../lib/overlay.css?inline";
 import {
   defaults,
   explain,
-  geminiNotice,
-  geminiTermsURL,
   lang,
   languages,
   prefs,
@@ -111,46 +109,18 @@ export default defineContentScript({
       const label = t("Translate", "翻译");
       return p.destination ? label + " → " + p.destination : label;
     }
-    function confirmGemini(target?: Target) {
-      paint(() => {
-        const n = panel();
-        const terms = document.createElement("a");
-        terms.href = geminiTermsURL;
-        terms.target = "_blank";
-        terms.rel = "noopener noreferrer";
-        terms.textContent = t("Gemini API terms", "Gemini API 条款");
-        const accept = btn(t("Continue with Google Gemini", "继续使用 Google Gemini"), async () => {
-          accept.disabled = true;
-          const id = version;
-          try {
-            await rpc("acceptGemini");
-            if (id === version) void run(target, true);
-          } catch (e) {
-            if (id === version) paint(() => panel().append(explain(e, p.ui)));
-          }
-        });
-        n.append(node("p", geminiNotice[p.ui === "en" ? 0 : 1]), terms);
-        const actions = node("p");
-        actions.append(accept, " ", btn(t("Cancel", "取消"), close));
-        n.append(actions);
-      });
-    }
     function panel() {
       const n = node("div");
       n.className = "result";
       box.append(n);
       return n;
     }
-    async function run(target?: Target, confirmed = false) {
-      if (!confirmed && !p.geminiConsent) {
-        confirmGemini(target);
-        return;
-      }
+    async function run(target?: Target) {
       // Chrome may populate the voice catalog asynchronously on its first call.
       window.speechSynthesis?.getVoices();
       const id = ++version,
         original = source,
-        destination = confirmed ? "Google Gemini" : p.destination;
+        destination = p.destination;
       paint(() => panel().append(t("Translating…", "翻译中…")));
       try {
         const r = await rpc<Result & { saved: string[]; target: Target }>("translate", {
@@ -267,8 +237,7 @@ export default defineContentScript({
         });
       } catch (e) {
         if (id !== version) return;
-        if (e instanceof Error && e.message === "geminiConsent") confirmGemini(target);
-        else paint(() => panel().append(explain(e, p.ui)));
+        paint(() => panel().append(explain(e, p.ui)));
       }
     }
     function selected() {

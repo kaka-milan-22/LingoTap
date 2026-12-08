@@ -15,10 +15,9 @@ export type Prefs = {
   theme: "dark" | "light";
   speech: "system" | "openai";
   destination: string;
-  geminiConsent: boolean;
 };
-export type Config = Omit<Prefs, "destination" | "geminiConsent"> & {
-  provider: "openai" | "claude" | "gemini" | "custom";
+export type Config = Omit<Prefs, "destination"> & {
+  provider: "openai" | "claude" | "custom";
   base: string;
   model: string;
   key: string;
@@ -38,25 +37,17 @@ export const defaults: Config = {
 export function destination(c: Config) {
   if (c.provider === "openai") return "OpenAI";
   if (c.provider === "claude") return "Anthropic";
-  if (c.provider === "gemini") return "Google Gemini";
   try {
     return endpoint(c).origin;
   } catch {
     return "";
   }
 }
-export function prefs(c: Config, geminiConsent = false): Prefs {
+export function prefs(c: Config): Prefs {
   const { ui, target, theme, speech } = c;
-  return { ui, target, theme, speech, destination: destination(c),
-    geminiConsent: c.provider !== "gemini" || geminiConsent };
+  return { ui, target, theme, speech, destination: destination(c) };
 }
 export const privacyURL = "https://github.com/kaka-milan-22/LingoTap/blob/code/PRIVACY.md";
-export const geminiConsentKey = "geminiDataNoticeV2";
-export const geminiTermsURL = "https://ai.google.dev/gemini-api/terms";
-export const geminiNotice = [
-  "Google limits Gemini API use to adults building for professional or business purposes. Regional restrictions apply. LingoTap cannot verify billing for your Gemini API key. Under Google's unpaid-service terms, Google may use inputs and responses to improve its products, and human reviewers may review them. Do not send personal, sensitive, or confidential information through unpaid Gemini API access.",
-  "Google 将 Gemini API 限于成年人用于专业或商业开发，并设有地区限制。LingoTap 无法核实你的 Gemini API Key 是否已启用计费。按 Google 的未付费服务条款，Google 可能使用输入和回复来改进产品，人工审核人员也可能查看这些内容。请勿通过未付费的 Gemini API 发送个人、敏感或机密信息。",
-] as const;
 export function lang(target: Target, ui: Prefs["ui"]) {
   return languages[target][ui === "en" ? 0 : 1];
 }
@@ -95,8 +86,14 @@ export type Result = {
 const providerBase = {
   openai: "https://api.openai.com/v1",
   claude: "https://api.anthropic.com/v1",
-  gemini: "https://generativelanguage.googleapis.com/v1beta",
 };
+export function isRetiredEndpoint(base: string) {
+  try {
+    return new URL(base).hostname.replace(/\.$/, "") === "generativelanguage.googleapis.com";
+  } catch {
+    return false;
+  }
+}
 export function endpoint(c: Config, resource: string = "chat/completions") {
   let url: URL;
   try {
@@ -104,6 +101,7 @@ export function endpoint(c: Config, resource: string = "chat/completions") {
   } catch {
     throw Error("base");
   }
+  if (c.provider === "custom" && isRetiredEndpoint(c.base)) throw Error("retiredProvider");
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (
     !(url.protocol === "https:" || (local && url.protocol === "http:")) ||
@@ -191,13 +189,10 @@ const messages: Record<string, [string, string]> = {
     "Operation failed. Reload the page and retry.",
     "操作失败。请刷新后重试。",
   ],
+  retiredProvider: ["Choose a supported API endpoint in Settings.", "请在设置中选择受支持的 API 地址。"],
   destination: [
     "The translation destination changed or is missing. Check Settings and select the text again.",
     "翻译发送目标已更改或尚未配置。请检查设置并重新划词。",
-  ],
-  geminiConsent: [
-    "Review the Gemini data notice before sending text.",
-    "发送文本前，请先阅读并确认 Gemini 数据提示。",
   ],
   localVoice: [
     "No local system voice matches this language. Install a local voice and try again.",

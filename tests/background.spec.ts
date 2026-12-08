@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { defaults } from "../lib/common";
 
-test("background blocks text before Gemini confirmation and after a destination change", async ({ page }) => {
+test("background clears retired provider credentials before serving an upgraded profile", async ({ page }) => {
   const config = { ...defaults, provider: "gemini", key: "test-only", model: "gemini-test" };
   await page.evaluate((config) => {
-    const storage: Record<string, unknown> = { config };
+    const storage: Record<string, unknown> = { config, geminiDataNoticeV2: true };
+    Object.assign(window, { fixtureStorage: storage });
     const requests: string[] = [];
     const event = { addListener() {} };
     const optionsURL = "chrome-extension://lingotap-test/options.html";
@@ -13,9 +14,7 @@ test("background blocks text before Gemini confirmation and after a destination 
       requests,
       fetch: async (url: URL) => {
         requests.push(url.origin);
-        return Response.json({ candidates: [{ content: { parts: [{
-          text: JSON.stringify({ translation: "Mock translation", sourceLanguage: "en", words: [] }),
-        }] } }] });
+        throw Error("unexpected network request");
       },
     });
     Object.assign(window.chrome ??= {} as typeof chrome, {
@@ -23,6 +22,7 @@ test("background blocks text before Gemini confirmation and after a destination 
       contextMenus: { onClicked: event },
       permissions: { contains: async () => true },
       storage: { local: {
+        remove: async (keys: string[]) => keys.forEach(key => delete storage[key]),
         setAccessLevel: async () => {},
         get: async (key: string) => ({ [key]: storage[key] }),
         set: async (data: Record<string, unknown>) => { Object.assign(storage, data); },
@@ -49,16 +49,17 @@ test("background blocks text before Gemini confirmation and after a destination 
         .sendToBackground(message, trusted), { message, trusted });
   const requests = () => page.evaluate(() => (window as unknown as { requests: string[] }).requests);
 
-  const translation = { type: "translate", source: "Example text", destination: "Google Gemini" };
-  await expect(send(translation)).resolves.toMatchObject({ ok: false, error: "geminiConsent" });
-  await expect(send({
-    ...translation, type: "details", target: "zh-CN", term: "Example", meaning: "例子",
-  })).resolves.toMatchObject({ ok: false, error: "geminiConsent" });
-  await expect(send({ type: "test", config }, true)).resolves.toMatchObject({ ok: false, error: "geminiConsent" });
+  await expect(send({ type: "settings" }, true)).resolves.toMatchObject({
+    ok: true, value: { config: { provider: "openai", key: "", model: defaults.model } },
+  });
+  const stored = await page.evaluate(() => (window as unknown as { fixtureStorage: Record<string, unknown> }).fixtureStorage);
+  expect(stored).not.toHaveProperty("geminiDataNoticeV2");
+  expect(stored.config).toMatchObject({ provider: "openai", key: "" });
+  const message = { type: "translate", source: "Example text" };
+  await expect(send({ ...message, destination: "Google Gemini" })).resolves.toMatchObject({ ok: false, error: "destination" });
+  await expect(send({ ...message, destination: "OpenAI" })).resolves.toMatchObject({ ok: false, error: "key" });
+  const custom = { ...config, provider: "custom", base: "https://generativelanguage.googleapis.com/v1beta/openai" };
+  for (const type of ["models", "test", "save"])
+    await expect(send({ type, config: custom }, true)).resolves.toMatchObject({ ok: false, error: "retiredProvider" });
   expect(await requests()).toEqual([]);
-  await expect(send({ type: "acceptGemini" })).resolves.toMatchObject({ ok: true });
-  await expect(send({ ...translation, destination: "OpenAI" })).resolves.toMatchObject({ ok: false, error: "destination" });
-  expect(await requests()).toEqual([]);
-  await expect(send(translation)).resolves.toMatchObject({ ok: true, value: { translation: "Mock translation" } });
-  expect(await requests()).toEqual(["https://generativelanguage.googleapis.com"]);
 });

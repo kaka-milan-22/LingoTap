@@ -2,8 +2,8 @@ import {
   check,
   defaults,
   destination,
-  geminiConsentKey,
   identity,
+  isRetiredEndpoint,
   languages,
   prefs,
   type Config,
@@ -13,6 +13,15 @@ import { listModels, synthesize, translate, wordDetails } from "../lib/model";
 export default defineBackground(() => {
   const storageReady = chrome.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
+  }).then(async () => {
+    const { config: old } = await chrome.storage.local.get("config");
+    if (old?.provider === "gemini" || (old?.provider === "custom" && isRetiredEndpoint(old.base))) {
+      // Reset translation credentials before serving any request from an upgraded profile.
+      await chrome.storage.local.set({ config: {
+        ...old, provider: defaults.provider, model: defaults.model, key: "", base: "",
+      } });
+    }
+    await chrome.storage.local.remove(["geminiDataNoticeV1", "geminiDataNoticeV2"]);
   });
   async function config(): Promise<Config> {
     await storageReady;
@@ -20,13 +29,6 @@ export default defineBackground(() => {
       ...defaults,
       ...(await chrome.storage.local.get("config")).config,
     };
-  }
-  async function hasGeminiConsent() {
-    return (await chrome.storage.local.get(geminiConsentKey))[geminiConsentKey] === true;
-  }
-  async function allowText(c: Config) {
-    if (c.provider === "gemini" && !(await hasGeminiConsent()))
-      throw Error("geminiConsent");
   }
   const title = (c: Config) => {
     const label = c.ui === "en" ? "Translate selection" : "翻译选中文字";
@@ -68,11 +70,7 @@ export default defineBackground(() => {
         sender.url?.split("#")[0] === chrome.runtime.getURL("options.html");
       switch (m.type) {
         case "prefs":
-          return prefs(c, await hasGeminiConsent());
-        case "acceptGemini":
-          if (!trusted && c.provider !== "gemini") throw Error("destination");
-          await chrome.storage.local.set({ [geminiConsentKey]: true });
-          return;
+          return prefs(c);
         case "translate": {
           if (
             typeof m.source !== "string" ||
@@ -81,7 +79,6 @@ export default defineBackground(() => {
           )
             throw Error("format");
           if (m.destination !== destination(c)) throw Error("destination");
-          await allowText(c);
           const result = await translate(c, m.source, m.target ?? c.target);
           const keys = new Set((await entries()).filter(e => e.senses?.length).map(identity));
           const saved = result.words
@@ -95,7 +92,6 @@ export default defineBackground(() => {
           if (![m.term, m.source, m.meaning].every(s => typeof s === "string" && s.trim()) ||
               !Object.hasOwn(languages, m.target)) throw Error("format");
           if (m.destination !== destination(c)) throw Error("destination");
-          await allowText(c);
           return wordDetails(c, m.source, m.term, m.target, m.meaning);
         case "speak":
           return synthesize(c, m.source);
@@ -105,13 +101,15 @@ export default defineBackground(() => {
       if (!trusted) throw Error("unknown");
       switch (m.type) {
         case "settings":
-          return { config: c, geminiAccepted: await hasGeminiConsent() };
+          return { config: c };
         case "save": {
           const next = m.config as Config;
+          if (!["openai", "claude", "custom"].includes(next.provider)) throw Error("format");
+          if (next.provider === "custom" && isRetiredEndpoint(next.base)) throw Error("retiredProvider");
           // Preferences may be saved before credentials are configured.
           await chrome.storage.local.set({ config: next });
           await chrome.contextMenus.update("translate", { title: title(next) });
-          const nextPrefs = prefs(next, await hasGeminiConsent());
+          const nextPrefs = prefs(next);
           for (const tab of await chrome.tabs.query({}))
             if (tab.id != null)
               void chrome.tabs
@@ -123,7 +121,6 @@ export default defineBackground(() => {
           return listModels(m.config);
         case "test":
           check(m.config);
-          await allowText(m.config);
           return translate(
             m.config,
             "The network connection is stable.",

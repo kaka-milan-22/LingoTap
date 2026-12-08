@@ -17,7 +17,6 @@ type RpcMessage = { type: string; source?: string; destination?: string; entry?:
 
 async function setup(page: Page, holdFirstPrefs = false, config: Config = defaults) {
   const messages: RpcMessage[] = [];
-  let geminiAccepted = false;
   let failFirstPrefs: (() => void) | undefined;
   await page.route("**/*", (route) =>
     route.request().url() === fixtureUrl
@@ -38,10 +37,7 @@ async function setup(page: Page, holdFirstPrefs = false, config: Config = defaul
           return new Promise((done) => {
             failFirstPrefs = () => done({ ok: false, error: "network" });
           });
-        return { ok: true, value: prefs(config, geminiAccepted) };
-      case "acceptGemini":
-        geminiAccepted = true;
-        return { ok: true };
+        return { ok: true, value: prefs(config) };
       case "translate":
         return {
           ok: true,
@@ -190,28 +186,6 @@ test("selection shows the custom origin and sends no text until Translate", asyn
   await button.click();
   await expect(page.getByText(translation, { exact: true })).toBeVisible();
   expect(messages[1]).toMatchObject({ source: second, destination: "http://localhost:8080" });
-});
-
-test("context menu Gemini notice can be canceled and is skipped after acceptance", async ({ page }) => {
-  const { messages } = await setup(page, false, { ...defaults, provider: "gemini", ui: "zh" });
-  const contextTranslate = () => page.evaluate((source) => {
-    (window as unknown as { lingoMessage: (message: unknown) => void })
-      .lingoMessage({ type: "context", source });
-  }, second);
-  await contextTranslate();
-  const accept = page.getByRole("button", { name: "继续使用 Google Gemini" });
-  await expect(accept).toBeVisible();
-  await expect(page.getByText(/无法核实/)).toBeVisible();
-  await page.getByRole("button", { name: "取消" }).click();
-  await expect(accept).toHaveCount(0);
-  expect(messages.map(({ type }) => type)).toEqual(["prefs"]);
-  await contextTranslate();
-  await accept.click();
-  await expect(page.getByText(translation, { exact: true })).toBeVisible();
-  expect(messages.map(({ type }) => type)).toEqual(["prefs", "prefs", "acceptGemini", "translate"]);
-  await contextTranslate();
-  await expect.poll(() => messages.filter(({ type }) => type === "translate").length).toBe(2);
-  await expect(accept).toHaveCount(0);
 });
 
 for (const localAvailable of [true, false]) {

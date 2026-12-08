@@ -268,5 +268,4 @@ blockquote p:last-child {
   color: var(--accent);
 }
 
-#privacyPolicy, #geminiTerms { color: inherit; }
-#geminiTerms { margin-inline-start: .75rem; }
+#privacyPolicy { color: inherit; }
