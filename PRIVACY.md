@@ -1,6 +1,6 @@
 # LingoTap Privacy Policy
 
-Last updated December 7, 2026
+Last updated December 8, 2026
 
 ## What LingoTap does
 
@@ -10,13 +10,13 @@ LingoTap is a browser extension for translating selected text, hearing it read a
 
 On regular HTTP and HTTPS pages, including embedded frames, LingoTap reads the text you select to show its controls. When you request translation, the extension sends the selected text, the configured model identifier and instructions including your target language directly to your configured API. If you request additional meanings or save a word, the extension may also send the term, its contextual meaning and the original source text to generate vocabulary details. LingoTap does not attach your page URL or title to these requests. If your selection contains a URL, personal information or a private message, that material is part of the text sent.
 
-Depending on your settings, the recipient is OpenAI, Anthropic, Google through the Gemini API, or the operator of the OpenAI-compatible gateway or server you configure. A gateway may forward requests to the model services it uses. Provider APIs receive your API key when required to authenticate requests. Load Models makes an authenticated catalog request. Test sends a fixed sample sentence instead of your browsing selection. LingoTap does not operate a relay for these requests. LingoTap cannot verify whether a Gemini key belongs to a project with active Cloud Billing. Google may use unpaid Gemini API requests and responses for product improvement and human review, subject to its regional terms. Do not send personal, sensitive or confidential information through unpaid Gemini API access. See the [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms).
+Depending on your settings, the recipient is OpenAI, Anthropic, Google through the Gemini API, or the operator of the OpenAI-compatible gateway or server you configure. A gateway may forward requests to the model services it uses. Provider APIs receive your API key when required to authenticate requests. Load Models makes an authenticated catalog request. Test sends a fixed sample sentence instead of your browsing selection. LingoTap does not operate a relay for these requests. LingoTap cannot verify whether a Gemini key belongs to a project with active Cloud Billing. Google may use unpaid Gemini API requests and responses for product improvement and human review, subject to its regional terms. Do not send personal, sensitive or confidential information through unpaid Gemini API access. Google also sets age, professional or business purpose, and regional eligibility conditions for Gemini API clients. See the [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms).
 
 Remote API requests use HTTPS. Plain HTTP is accepted only for loopback addresses on your device. The services you choose can receive ordinary network metadata such as your IP address. Their terms and privacy policies govern their handling and retention of requests. Before sending confidential content, check that your chosen service is authorized to process it.
 
 ## Read aloud
 
-System voice uses the browser’s Web Speech API to read the text you choose. Depending on the browser, operating system and selected voice, the speech may be generated on your device or processed by that voice’s remote service.
+System voice uses the browser’s Web Speech API to read the text you choose. It selects a matching voice reported as local by the browser. If none is available, playback stops and the extension asks you to install one.
 
 If you enable OpenAI speech and use a speaker control, LingoTap sends the text to OpenAI with an API key and speech settings to generate AI audio. This can include words, passages and examples from the translation overlay or vocabulary book. The extension plays the returned audio and does not save it to the vocabulary book. LingoTap does not request microphone access.
 

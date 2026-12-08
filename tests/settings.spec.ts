@@ -51,4 +51,9 @@ test("Settings explains the destination and gates the first Gemini Test Translat
   await page.locator("#provider").selectOption("custom");
   await page.locator("#base").fill("https://gateway.example:8443/v1");
   await expect(page.locator("#dataNotice")).toContainText("https://gateway.example:8443");
+  await page.locator("#key").fill("fixture-only");
+  await page.locator("#base").fill("https://gateway.example:8443/v2");
+  await expect(page.locator("#key")).toHaveValue("fixture-only");
+  await page.locator("#base").fill("https://gateway.example/v1");
+  await expect(page.locator("#key")).toHaveValue("");
 });

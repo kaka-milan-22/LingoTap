@@ -51,11 +51,11 @@ export function prefs(c: Config, geminiConsent = false): Prefs {
     geminiConsent: c.provider !== "gemini" || geminiConsent };
 }
 export const privacyURL = "https://github.com/kaka-milan-22/LingoTap/blob/code/PRIVACY.md";
-export const geminiConsentKey = "geminiDataNoticeV1";
+export const geminiConsentKey = "geminiDataNoticeV2";
 export const geminiTermsURL = "https://ai.google.dev/gemini-api/terms";
 export const geminiNotice = [
-  "LingoTap cannot verify billing for your Gemini API key. Under Google's unpaid-service terms, Google may use inputs and responses to improve its products, and human reviewers may review them. Do not send personal, sensitive, or confidential information through unpaid Gemini API access.",
-  "LingoTap 无法核实你的 Gemini API Key 是否已启用计费。按 Google 的未付费服务条款，Google 可能使用输入和回复来改进产品，人工审核人员也可能查看这些内容。请勿通过未付费的 Gemini API 发送个人、敏感或机密信息。",
+  "Google limits Gemini API use to adults building for professional or business purposes. Regional restrictions apply. LingoTap cannot verify billing for your Gemini API key. Under Google's unpaid-service terms, Google may use inputs and responses to improve its products, and human reviewers may review them. Do not send personal, sensitive, or confidential information through unpaid Gemini API access.",
+  "Google 将 Gemini API 限于成年人用于专业或商业开发，并设有地区限制。LingoTap 无法核实你的 Gemini API Key 是否已启用计费。按 Google 的未付费服务条款，Google 可能使用输入和回复来改进产品，人工审核人员也可能查看这些内容。请勿通过未付费的 Gemini API 发送个人、敏感或机密信息。",
 ] as const;
 export function lang(target: Target, ui: Prefs["ui"]) {
   return languages[target][ui === "en" ? 0 : 1];

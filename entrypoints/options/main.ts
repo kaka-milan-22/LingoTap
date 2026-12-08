@@ -138,8 +138,15 @@ el("form").oninput = (e) => {
   if (["provider", "key", "base"].includes(f.id)) resetModels();
   if (f.id === "provider" && f.value !== draft.provider) {
     // Only restore credentials that belong to the selected service.
-    draft.key = f.value === saved.provider ? saved.key : "";
+    const restoreKey = f.value === saved.provider &&
+      (f.value !== "custom" || destination({ ...draft, provider: "custom" }) === destination(saved));
+    draft.key = restoreKey ? saved.key : "";
     draft.model = f.value === saved.provider ? saved.model : "";
+  }
+  if (f.id === "base" && draft.provider === "custom" &&
+      destination(draft) !== destination({ ...draft, base: f.value })) {
+    draft.key = "";
+    field("key").value = "";
   }
   draft = { ...draft, [f.id]: f.value };
   el("#status").textContent = "";
