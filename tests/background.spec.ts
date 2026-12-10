@@ -1,15 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 import { defaults } from "../lib/common";
 
-test("background clears retired provider credentials before serving an upgraded profile", async ({ page }) => {
-  const config = { ...defaults, provider: "gemini", key: "test-only", model: "gemini-test" };
-  await page.evaluate((config) => {
+const optionsURL = "chrome-extension://lingotap-test/options.html";
+const webSender = { id: "lingotap-test", url: "https://fixture.example/",
+  origin: "https://fixture.example", tab: { id: 1 }, frameId: 0 };
+const optionsSender = { ...webSender, url: optionsURL, origin: "chrome-extension://lingotap-test" };
+
+async function start(page: Page, config: Record<string, unknown>, permission = true) {
+  await page.evaluate(({ config, permission, optionsURL }) => {
     const storage: Record<string, unknown> = { config, geminiDataNoticeV2: true };
     Object.assign(window, { fixtureStorage: storage });
     const requests: string[] = [];
     const event = { addListener() {} };
-    const optionsURL = "chrome-extension://lingotap-test/options.html";
     Object.assign(window, {
       requests,
       fetch: async (url: URL) => {
@@ -20,46 +23,85 @@ test("background clears retired provider credentials before serving an upgraded 
     Object.assign(window.chrome ??= {} as typeof chrome, {
       action: { onClicked: event },
       contextMenus: { onClicked: event },
-      permissions: { contains: async () => true },
+      permissions: { contains: async () => permission },
       storage: { local: {
         remove: async (keys: string[]) => keys.forEach(key => delete storage[key]),
-        setAccessLevel: async () => {},
+        setAccessLevel: async (level: { accessLevel: string }) => { storage.level = level.accessLevel; },
         get: async (key: string) => ({ [key]: storage[key] }),
         set: async (data: Record<string, unknown>) => { Object.assign(storage, data); },
       } },
       runtime: {
+        id: "lingotap-test",
         getURL: () => optionsURL,
         onInstalled: event,
         onMessage: {
-          addListener(handler: (message: unknown, sender: { url: string }, reply: (value: unknown) => void) => void) {
+          addListener(handler: (message: unknown, sender: chrome.runtime.MessageSender, reply: (value: unknown) => void) => void) {
             Object.assign(window, {
-              sendToBackground(message: unknown, trusted: boolean) {
-                return new Promise((reply) => handler(message, { url: trusted ? optionsURL : "https://fixture.example/" }, reply));
+              sendToBackground(message: unknown, sender: chrome.runtime.MessageSender) {
+                return new Promise((reply) => handler(message, sender, reply));
               },
             });
           },
         },
       },
     });
-  }, config);
+  }, { config, permission, optionsURL });
   await page.addScriptTag({ path: resolve(".output/chrome-mv3/background.js") });
-  const send = (message: Record<string, unknown>, trusted = false) =>
-    page.evaluate(({ message, trusted }) =>
-      (window as unknown as { sendToBackground: (message: unknown, trusted: boolean) => Promise<unknown> })
-        .sendToBackground(message, trusted), { message, trusted });
+  return (message: unknown, sender: object = webSender) =>
+    page.evaluate(({ message, sender }) =>
+      (window as unknown as { sendToBackground: (message: unknown, sender: object) => Promise<unknown> })
+        .sendToBackground(message, sender), { message, sender });
+}
+
+test("background clears retired provider credentials before serving an upgraded profile", async ({ page }) => {
+  const config = { ...defaults, provider: "gemini", key: "test-only", model: "gemini-test" };
+  const send = await start(page, config);
   const requests = () => page.evaluate(() => (window as unknown as { requests: string[] }).requests);
 
-  await expect(send({ type: "settings" }, true)).resolves.toMatchObject({
+  await expect(send({ type: "settings" }, optionsSender)).resolves.toMatchObject({
     ok: true, value: { config: { provider: "openai", key: "", model: defaults.model } },
   });
   const stored = await page.evaluate(() => (window as unknown as { fixtureStorage: Record<string, unknown> }).fixtureStorage);
   expect(stored).not.toHaveProperty("geminiDataNoticeV2");
+  expect(stored.level).toBe("TRUSTED_CONTEXTS");
   expect(stored.config).toMatchObject({ provider: "openai", key: "" });
   const message = { type: "translate", source: "Example text" };
   await expect(send({ ...message, destination: "Google Gemini" })).resolves.toMatchObject({ ok: false, error: "destination" });
   await expect(send({ ...message, destination: "OpenAI" })).resolves.toMatchObject({ ok: false, error: "key" });
   const custom = { ...config, provider: "custom", base: "https://generativelanguage.googleapis.com/v1beta/openai" };
   for (const type of ["models", "test", "save"])
-    await expect(send({ type, config: custom }, true)).resolves.toMatchObject({ ok: false, error: "retiredProvider" });
+    await expect(send({ type, config: custom }, optionsSender)).resolves.toMatchObject({ ok: false, error: "retiredProvider" });
   expect(await requests()).toEqual([]);
+});
+
+
+test("background enforces sender, payload and host permissions before using credentials", async ({ page }) => {
+  const config = { ...defaults, key: "fixture-key", speechKey: "fixture-speech" };
+  const send = await start(page, config, false);
+  const denied = { ok: false, error: "unknown" };
+  for (const sender of [
+    { ...optionsSender, id: "other" }, { ...optionsSender, frameId: 1 },
+    { ...webSender, origin: "null" }, { ...webSender, tab: undefined },
+    { ...webSender, url: "file:///fixture" },
+  ]) await expect(send({ type: "settings" }, sender)).resolves.toEqual(denied);
+  for (const type of ["settings", "models", "test", "save", "book", "import", "unknown"])
+    await expect(send({ type })).resolves.toEqual(denied);
+  for (const sender of [{ ...webSender, id: "other" }, { ...webSender, origin: "null" }])
+    await expect(send({ type: "prefs" }, sender)).resolves.toEqual(denied);
+  await expect(send({ type: "prefs" })).resolves.toEqual({ ok: true, value: {
+    ui: defaults.ui, target: defaults.target, theme: defaults.theme,
+    speech: defaults.speech, destination: "OpenAI",
+  } });
+  const translate = { type: "translate", source: "text", destination: "OpenAI" };
+  for (const data of [null, { ...translate, target: ["en"] }, { ...translate, url: "https://fixture.example/" }])
+    await expect(send(data)).resolves.toEqual({ ok: false, error: "format" });
+  await expect(send(translate)).resolves.toEqual({ ok: false, error: "permission" });
+  const custom = { ...config, provider: "custom", base: "https://gateway.example/v1" };
+  for (const type of ["save", "test", "models"]) {
+    await expect(send({ type, config: custom }, optionsSender)).resolves.toEqual({ ok: false, error: "permission" });
+    await expect(send({ type, config: { ...custom, speech: {} } }, optionsSender)).resolves.toEqual({ ok: false, error: "format" });
+  }
+  await page.evaluate(() => { chrome.permissions.contains = async () => { throw Error("fixture-secret"); }; });
+  await expect(send(translate)).resolves.toEqual(denied);
+  expect(await page.evaluate(() => (window as unknown as { requests: string[] }).requests)).toEqual([]);
 });

@@ -30,7 +30,8 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
   function readButton(text: string, language: string, label: string, onError: (err: unknown) => void) {
     const read = document.createElement("button");
     read.type = "button";
-    read.onclick = async () => {
+    read.onclick = async (event) => {
+      if (!event.isTrusted) return;
       const toggleOff = activeButton === read;
       stop();
       if (toggleOff) return;

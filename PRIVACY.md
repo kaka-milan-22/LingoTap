@@ -1,6 +1,6 @@
 # LingoTap Privacy Policy
 
-Last updated December 8, 2026
+Last updated December 10, 2026
 
 ## What LingoTap does
 
@@ -12,7 +12,7 @@ On regular HTTP and HTTPS pages, including embedded frames, LingoTap reads the t
 
 Depending on your settings, the recipient is OpenAI, Anthropic, or the operator of the OpenAI-compatible gateway or server you configure. A gateway may forward requests to the model services it uses. Provider APIs receive your API key when required to authenticate requests. Load Models makes an authenticated catalog request. Test sends a fixed sample sentence instead of your browsing selection. LingoTap does not operate a relay for these requests.
 
-Remote API requests use HTTPS. Plain HTTP is accepted only for loopback addresses on your device. The services you choose can receive ordinary network metadata such as your IP address. Their terms and privacy policies govern their handling and retention of requests. Before sending confidential content, check that your chosen service is authorized to process it.
+Settings requests access to the selected API host. The background service worker checks host permission before sending requests and rejects redirects. Remote API requests use HTTPS. Plain HTTP is accepted only for loopback addresses on your device. The services you choose can receive ordinary network metadata such as your IP address. Their terms and privacy policies govern their handling and retention of requests. Before sending confidential content, check that your chosen service is authorized to process it.
 
 ## Read aloud
 
@@ -22,7 +22,7 @@ If you enable OpenAI speech and use a speaker control, LingoTap sends the text t
 
 ## Local storage, backups and deletion
 
-Provider settings, API keys and saved vocabulary are kept in the extension’s local storage in the current Chrome profile. The extension does not use Chrome sync storage. Saved entries can include the original text, its translation, words, meanings, pronunciation information and examples. JSON export creates a local vocabulary file and excludes settings and API keys. Import reads the file you choose and merges its vocabulary into your local book. Exported files can contain content from your selections.
+Provider settings, API keys and saved vocabulary are kept in the extension’s local storage in the current Chrome profile. Chrome restricts this storage to trusted extension contexts. The Settings page can display stored keys. Content scripts receive display preferences and the translation destination. LingoTap does not add application-level encryption to stored keys or use Chrome sync storage. Saved entries can include the original text, its translation, words, meanings, pronunciation information and examples. JSON export creates a local vocabulary file and excludes settings and API keys. Import reads the file you choose and merges its vocabulary into your local book. Exported files can contain content from your selections.
 
 Settings and vocabulary remain in the profile until you change the settings or remove the extension and its local data. To stop using a stored key, remove or replace it in Settings as supported and revoke it with its provider if needed. Removing the extension does not delete backups you exported or records held by your API or speech providers. For provider-held records, use that provider’s privacy controls or contact the provider.
 

@@ -1,6 +1,6 @@
 {
   "name": "lingotap",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,5 +15,16 @@
     "@types/chrome": "^0.0.320",
     "typescript": "^5.9.3",
     "wxt": "^0.20.27"
+  },
+  "overrides": {
+    "web-ext-run": {
+      "fx-runner": "1.7.0",
+      "firefox-profile": "4.7.1",
+      "tmp": "0.2.7"
+    },
+    "node-notifier": {
+      "uuid": "11.1.1"
+    },
+    "esbuild@>=0.27.3 <=0.28.0": "0.28.2"
   }
 }

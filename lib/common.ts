@@ -114,6 +114,18 @@ export function endpoint(c: Config, resource: string = "chat/completions") {
   url.pathname = url.pathname.replace(/\/+$/, "") + "/" + resource;
   return url;
 }
+export function parseConfig(value: unknown): Config {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("format");
+  const c = value as Config;
+  if (Object.keys(c).some(k => !Object.hasOwn(defaults, k)) ||
+      !Object.keys(defaults).every(k => typeof c[k as keyof Config] === "string") ||
+      !["openai", "claude", "custom"].includes(c.provider) ||
+      !["en", "zh"].includes(c.ui) || !Object.hasOwn(languages, c.target) ||
+      !["light", "dark"].includes(c.theme) || !["system", "openai"].includes(c.speech))
+    throw Error("format");
+  endpoint(c);
+  return c;
+}
 export function check(c: Config) {
   const url = endpoint(c);
   if (!c.model.trim()) throw Error("model");
@@ -203,6 +215,10 @@ const messages: Record<string, [string, string]> = {
     "朗读不可用。请检查系统语音。",
   ],
 };
+export function publicError(err: unknown) {
+  const code = err instanceof Error ? err.message : "";
+  return Object.hasOwn(messages, code) || /^HTTP \d{3}$/.test(code) ? code : "unknown";
+}
 export function explain(err: unknown, ui: Prefs["ui"]) {
   const code = err instanceof Error ? err.message : String(err);
   return /^HTTP \d{3}$/.test(code)

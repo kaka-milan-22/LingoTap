@@ -4,7 +4,7 @@ export default defineConfig({
     name: "LingoTap",
     description: "Turn everyday browsing into English learning. Hear words in context and save them with examples for review.",
     permissions: ["storage", "contextMenus"],
-    optional_host_permissions: ["https://*/*", "http://*/*"],
+    optional_host_permissions: ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"],
     action: {
       default_title: "LingoTap",
       default_icon: {

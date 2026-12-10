@@ -35,7 +35,7 @@ export default defineContentScript({
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.onclick = fn;
+      b.onclick = (event) => { if (event.isTrusted) fn(); };
       return b;
     }
     const reader = createReader(() => p.speech, () => t("Stop reading", "停止朗读"));
@@ -307,9 +307,10 @@ export default defineContentScript({
       true,
     );
     ctx.addEventListener(window, "resize", position);
-    chrome.runtime.onMessage.addListener((m) => {
-      if (m.type === "context") void activate(m.source, selected()?.rect, true);
-      if (m.type === "updated") {
+    chrome.runtime.onMessage.addListener((m, sender) => {
+      if (!sender.id || sender.id !== chrome.runtime.id || sender.tab || !m) return;
+      if (m.type === "context" && typeof m.source === "string" && m.source.trim()) void activate(m.source, selected()?.rect, true);
+      if (m.type === "updated" && m.prefs && typeof m.prefs.destination === "string") {
         if (m.prefs.destination !== p.destination) close();
         p = m.prefs;
         if (draw) paint(draw);

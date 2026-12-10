@@ -38,9 +38,11 @@ npm run check
 npm run zip
 ```
 
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.6-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.7-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
-### First translation
+#Source version **v1.0.7** restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
+
+## First translation
 
 1. Select your **Provider** and enter its API key. For **Custom (OpenAI-compatible)**, also enter the API base URL. You can leave the key empty for a local service that allows unauthenticated requests.
 2. Click **Load Models**, allow access to the API host when prompted, and search for a text-generation model. You can also type a model ID directly.

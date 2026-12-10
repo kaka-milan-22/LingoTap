@@ -38,9 +38,11 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.6-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.7-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
 
-### 首次翻译
+#源码版本 **v1.0.7** 将凭据访问限制在 trusted extension contexts，并校验扩展消息的 sender 和 payload。详见 [CHANGELOG](CHANGELOG.md)。
+
+## 首次翻译
 
 1. 选择 **Provider** 并填写对应的 API Key。使用 **Custom (OpenAI-compatible)** 时还需填写 API Base URL；本地服务允许匿名访问时可留空 API Key。
 2. 点击 **Load Models**，按 Chrome 提示允许访问 API host，搜索并选择文本生成模型。也可以直接输入 Model ID。

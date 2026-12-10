@@ -4,12 +4,22 @@ import {
   destination,
   identity,
   isRetiredEndpoint,
+  endpoint,
+  parseConfig,
+  publicError,
   languages,
   prefs,
   type Config,
 } from "../lib/common";
 import { entries, merge, parseBackup, parseExample } from "../lib/book";
 import { listModels, synthesize, translate, wordDetails } from "../lib/model";
+const messageFields: Record<string, readonly string[]> = {
+  prefs: [], translate: ["source", "target", "destination"],
+  details: ["source", "term", "meaning", "target", "destination"],
+  speak: ["source"], collect: ["entry"], settings: [], save: ["config"],
+  models: ["config"], test: ["config"], book: [], import: ["backup"],
+};
+
 export default defineBackground(() => {
   const storageReady = chrome.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
@@ -65,9 +75,22 @@ export default defineBackground(() => {
   });
   chrome.runtime.onMessage.addListener((m, sender, reply) => {
     async function handle() {
+      if (!sender.id || sender.id !== chrome.runtime.id) throw Error("unknown");
+      const options = chrome.runtime.getURL("options.html");
+      const trusted = sender.url?.split("#")[0] === options &&
+        sender.origin === new URL(options).origin && sender.frameId === 0;
+      if (!trusted) {
+        if (sender.tab?.id == null || !sender.url) throw Error("unknown");
+        const url = new URL(sender.url);
+        if (!["http:", "https:"].includes(url.protocol) || sender.origin !== url.origin)
+          throw Error("unknown");
+      }
+      if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.type !== "string")
+        throw Error("format");
+      if (!Object.hasOwn(messageFields, m.type)) throw Error("unknown");
+      if (Object.keys(m).some(key => key !== "type" && !messageFields[m.type].includes(key)))
+        throw Error("format");
       const c = await config();
-      const trusted =
-        sender.url?.split("#")[0] === chrome.runtime.getURL("options.html");
       switch (m.type) {
         case "prefs":
           return prefs(c);
@@ -75,6 +98,7 @@ export default defineBackground(() => {
           if (
             typeof m.source !== "string" ||
             !m.source.trim() ||
+            typeof (m.target ?? c.target) !== "string" ||
             !Object.hasOwn(languages, m.target ?? c.target)
           )
             throw Error("format");
@@ -90,7 +114,7 @@ export default defineBackground(() => {
         }
         case "details":
           if (![m.term, m.source, m.meaning].every(s => typeof s === "string" && s.trim()) ||
-              !Object.hasOwn(languages, m.target)) throw Error("format");
+              typeof m.target !== "string" || !Object.hasOwn(languages, m.target)) throw Error("format");
           if (m.destination !== destination(c)) throw Error("destination");
           return wordDetails(c, m.source, m.term, m.target, m.meaning);
         case "speak":
@@ -103,9 +127,10 @@ export default defineBackground(() => {
         case "settings":
           return { config: c };
         case "save": {
-          const next = m.config as Config;
-          if (!["openai", "claude", "custom"].includes(next.provider)) throw Error("format");
-          if (next.provider === "custom" && isRetiredEndpoint(next.base)) throw Error("retiredProvider");
+          const next = parseConfig(m.config);
+          if (next.provider === "custom" &&
+              !(await chrome.permissions.contains({ origins: [endpoint(next).origin + "/*"] })))
+            throw Error("permission");
           // Preferences may be saved before credentials are configured.
           await chrome.storage.local.set({ config: next });
           await chrome.contextMenus.update("translate", { title: title(next) });
@@ -118,14 +143,16 @@ export default defineBackground(() => {
           return;
         }
         case "models":
-          return listModels(m.config);
-        case "test":
-          check(m.config);
+          return listModels(parseConfig(m.config));
+        case "test": {
+          const draft = parseConfig(m.config);
+          check(draft);
           return translate(
-            m.config,
+            draft,
             "The network connection is stable.",
-            m.config.target,
+            draft.target,
           );
+        }
         case "book":
           return entries();
         case "import":
@@ -136,7 +163,7 @@ export default defineBackground(() => {
     }
     handle().then(
       (value) => reply({ ok: true, value }),
-      (err) => reply({ ok: false, error: err.message }),
+      (err) => reply({ ok: false, error: publicError(err) }),
     );
     return true;
   });
