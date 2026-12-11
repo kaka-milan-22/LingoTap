@@ -121,6 +121,31 @@ test("consecutive selections translate the latest text", async ({ page }) => {
   expect(messages.at(-1)?.source).toBe(second);
 });
 
+test("dragging across the translation selects it for copying", async ({ page }) => {
+  await setup(page);
+  await select(page, "#second");
+  await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+  const result = page.getByText(translation, { exact: true });
+  const { left, right, y } = await result.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const rect = range.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, y: rect.top + rect.height / 2 };
+  });
+  await page.mouse.move(left, y);
+  await page.mouse.down();
+  await page.mouse.move(right, y, { steps: 12 });
+  await page.mouse.up();
+  await expect(result).toBeVisible();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(translation);
+  await page.keyboard.press("ControlOrMeta+c");
+  const input = page.locator("textarea");
+  await page.evaluate(() => document.body.append(document.createElement("textarea")));
+  await input.focus();
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(input).toHaveValue(translation);
+});
+
 test("a delayed prefs failure leaves the newer popup usable", async ({ page }) => {
   const { messages, rejectOldPrefs } = await setup(page, true);
   await select(page, "#first");

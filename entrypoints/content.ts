@@ -72,7 +72,8 @@ export default defineContentScript({
         root.append(style, box);
         document.documentElement.append(host);
         box.onmousedown = (e) => {
-          if ((e as PointerEvent).button === 0) e.preventDefault();
+          if (e.button === 0 && e.target instanceof Element && e.target.closest("button"))
+            e.preventDefault();
         };
       }
       box.className = "box " + p.theme;
