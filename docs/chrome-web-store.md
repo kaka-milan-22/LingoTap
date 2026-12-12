@@ -1,10 +1,8 @@
 # LingoTap · Chrome Web Store submission pack
 
-Release candidate v1.0.7. Browser regression tests use fixture responses. Live provider access and Developer Dashboard approval are separate checks.
+Prepared listing for the accepted 1.0.7 release candidate. [Open the offline preview](store/preview.html) · [Store configuration checklist](#store-configuration-checklist).
 
-Build the store ZIP from the current `code` branch with `npm ci` and `npm run zip`. The asset attached to GitHub tag `v1.0.7` predates localization.
-
-Chrome reads each name and summary from the uploaded package. Enter each detailed description in its matching Dashboard locale.
+Chrome takes the title and short description from the uploaded package. The first two lines of each locale below reproduce those values. Use only the paragraphs under **Detailed description** for the corresponding Dashboard field.
 
 ## en · LingoTap – AI Translator & English Vocabulary Builder
 
@@ -12,11 +10,13 @@ Translate selected text with AI, listen to pronunciation and save English words 
 
 **Detailed description**
 
-Select a word or passage on a webpage and click Translate. LingoTap explains how the word is used in that sentence, reads it aloud and lets you save the original sentence, translation and examples for review. You can also translate from the right-click menu.
+Learn English as you browse the articles and technical guides you already read. When a word has several meanings, select its sentence and click Translate. LingoTap shows a contextual translation alongside the passage, so you can see what the word means here and keep your place.
 
-Choose the interface and translation language separately. Both support English, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, Korean, Spanish, Italian and French. Your vocabulary stays in your Chrome profile and can be exported or restored as JSON.
+Build your English vocabulary from phrases you want to use again. Expand a word to compare meanings and examples, then save it with the sentence where you found it. To practice English pronunciation, use text to speech to hear the word on its own or listen to the whole passage.
 
-Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gateway or local server. Translation sends selected text to the service you configure. Expanding or saving a word may also send its context. Listen with a matching local voice, or use optional OpenAI speech, which sends the text to OpenAI. Provider fees may apply.
+Choose your interface and translation target separately from eight languages. Settings, API keys and your vocabulary book are stored in your current Chrome profile. Export your words and examples as JSON to back them up or import them later.
+
+Bring your own OpenAI or Anthropic API key to use OpenAI models or Claude, or connect an OpenAI-compatible gateway or local LLM service. When you request a translation, the selected text goes to your configured service. Expanding or saving a word may also send its context. System speech uses a matching local voice. Optional OpenAI speech sends the text you play to OpenAI. Third-party API usage may incur charges.
 
 ## zh_CN · LingoTap – AI 划词翻译与英语生词本
 
@@ -24,11 +24,13 @@ Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gatewa
 
 **Detailed description**
 
-读英文文档时，选中一个词或一段话，点击“翻译”，就能在原网页查看译文和重点词汇在这句话里的意思。也可以用右键菜单翻译。点击喇叭听发音，点 ＋ 把单词、原句、译文和例句一起存进生词本。
+读英文文档时，buffer 到底该理解成“缓冲区”还是“缓冲物”？选中原句，点击“翻译”，就能在原网页看到译文和重点词的语境释义，接着往下读。
 
-界面和翻译目标语言可独立设置，均支持简体中文、繁体中文（台湾）、英语、日语、韩语、西班牙语、意大利语和法语。生词本保存在当前 Chrome 个人资料中，支持 JSON 导入和导出。
+遇到想记住的表达，展开单词对照不同释义和例句。点喇叭听单词发音，也可以听整段原文；点 ＋ 把词、原句和译文一起收进英语生词本，复习时还能想起它用在哪里。
 
-翻译需要自备 OpenAI 或 Anthropic API Key，或连接兼容 OpenAI 的网关或本地服务。选中文字会在请求翻译时发给你配置的服务，展开释义或收藏时也可能发送原文上下文。可使用匹配的本地语音朗读。若启用 OpenAI 朗读，朗读内容会发送至 OpenAI。服务商可能按用量收费。
+界面语言和翻译目标可以分别从八种语言中选择。设置、API Key 和生词本保存在当前 Chrome 个人资料中，可通过 JSON 导出或恢复词条。
+
+翻译需要自备 OpenAI 或 Anthropic API Key，或连接兼容 OpenAI API 的网关或本地模型服务。请求翻译时，选中的文字会发给你配置的服务；展开释义或收藏时也可能发送原文上下文。系统朗读使用匹配的本地语音。选用 OpenAI 朗读时，朗读文本会发送至 OpenAI。第三方 API 可能按用量收费。
 
 ## zh_TW · LingoTap – AI 劃詞翻譯與英文單字本
 
@@ -36,11 +38,13 @@ Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gatewa
 
 **Detailed description**
 
-閱讀英文網頁時，選取單字或段落，按一下「翻譯」就能查看譯文和單字在句中的意思，也可以使用右鍵選單翻譯。按喇叭聽發音，按 ＋ 將單字、原句、譯文和例句一起存入單字本。
+讀英文文章或技術文件時，同一個字放進不同句子，意思可能就變了。選取原句並按「翻譯」，就能一邊對照原文，一邊看單字在這裡的意思。
 
-介面與翻譯語言可分開設定，均支援繁體中文（台灣）、簡體中文、英文、日文、韓文、西班牙文、義大利文及法文。單字本保存在 Chrome 個人資料中，可匯出或匯入 JSON。
+碰到想學的用法，可以展開單字看其他字義和例句。按喇叭聽單字發音，或聽整段英文怎麼念。把單字連同原句和譯文收進單字本，下次複習就有熟悉的情境可參照。
 
-請自備 OpenAI 或 Anthropic API 金鑰，或連接相容於 OpenAI 的閘道或本機服務。翻譯時會將選取的文字傳送給指定的服務，展開或儲存單字時也可能傳送上下文。可使用相符的本機語音朗讀。選用 OpenAI 語音時，朗讀內容會傳送至 OpenAI。服務供應商可能收費。
+介面與翻譯目標可分別從八種語言中選擇。設定、API 金鑰和單字本都儲存在目前的 Chrome 個人資料中。單字與例句可匯出成 JSON，也能從備份匯入。
+
+請自備 OpenAI 或 Anthropic API 金鑰，或連接相容於 OpenAI API 的閘道或本機模型服務。要求翻譯時，選取的文字會傳送至你設定的服務；展開字義或儲存單字時，也可能傳送原句。系統朗讀使用相符的本機語音。若選用 OpenAI 語音，朗讀內容會傳送至 OpenAI。第三方 API 可能按用量計費。
 
 ## ja · LingoTap – AI 翻訳と英単語帳
 
@@ -48,11 +52,13 @@ Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gatewa
 
 **Detailed description**
 
-ウェブページで英単語や文章を選択し、「翻訳」をクリックすると、その文での意味を確認できます。右クリックからも翻訳できます。発音を聞いたり、原文や訳文、例文と一緒に単語を保存したりできます。
+英語の記事や技術資料を読んでいて、知っているはずの単語が文にしっくりこない。そんなときは一文を選んで「翻訳」をクリック。ページを開いたまま、訳文とその文脈での語義を確認できます。
 
-表示言語と翻訳先は個別に設定できます。日本語、英語、中国語（簡体字・繁体字）、韓国語、スペイン語、イタリア語、フランス語に対応。単語帳は Chrome プロフィールに保存され、JSON 形式で書き出しと復元ができます。
+覚えておきたい表現は、単語を開いて別の意味や例文と見比べてみましょう。スピーカーで単語の発音や原文の読み上げを聞き、出会った一文と訳を一緒に単語帳に残せます。
 
-OpenAI または Anthropic の API キーを用意するか、OpenAI 互換のゲートウェイやローカルサーバーに接続してください。翻訳時には選択した文章が、単語の詳細表示や保存時には文脈も設定先に送信される場合があります。読み上げには対応するローカル音声を使えます。OpenAI 音声を選ぶと読み上げる文章が OpenAI に送信されます。サービスの利用料が発生する場合があります。
+画面の表示言語と翻訳先は、それぞれ8言語から選べます。設定、API キー、単語帳は使用中の Chrome プロフィールに保存されます。単語と例文は JSON 形式で書き出したり、バックアップから読み込んだりできます。
+
+OpenAI または Anthropic の API キーをご用意いただくか、OpenAI 互換のゲートウェイやローカルのモデルサーバーに接続してください。翻訳を実行すると選択した文章が設定先に送られます。語義の展開や単語の保存時にも原文が送られる場合があります。読み上げには対応する端末の音声を使えます。OpenAI の音声を選ぶと、読み上げる文章が OpenAI に送られます。外部 API の利用には料金がかかる場合があります。
 
 ## ko · LingoTap – AI 번역과 영어 단어장
 
@@ -60,11 +66,13 @@ OpenAI または Anthropic の API キーを用意するか、OpenAI 互換の�
 
 **Detailed description**
 
-웹페이지에서 영어 단어나 문장을 선택하고 ‘번역’을 누르면 문맥에 맞는 뜻을 확인할 수 있습니다. 마우스 오른쪽 버튼 메뉴에서도 번역할 수 있습니다. 발음을 듣고 원문, 번역, 예문과 함께 단어를 저장해 복습하세요.
+영문 기술 문서를 읽다가 아는 단어가 낯선 뜻으로 쓰였나요? 문장을 선택하고 ‘번역’을 누르면 읽던 자리에서 번역문과 해당 문맥에 맞는 단어 뜻을 함께 확인할 수 있습니다.
 
-화면 언어와 번역 언어를 따로 설정하세요. 한국어, 영어, 중국어 간체 및 번체(대만), 일본어, 스페인어, 이탈리아어, 프랑스어를 지원합니다. 단어장은 Chrome 프로필에 저장되며 JSON으로 내보내거나 복원할 수 있습니다.
+다시 쓰고 싶은 표현은 단어를 펼쳐 다른 뜻과 예문을 비교해 보세요. 스피커를 눌러 단어 발음을 듣거나 원문 전체를 들을 수 있습니다. 원문과 번역을 단어장에 함께 저장하면 나중에도 어떤 상황에서 만난 표현인지 떠올릴 수 있습니다.
 
-개인 OpenAI 또는 Anthropic API 키를 입력하거나 OpenAI 호환 게이트웨이 또는 로컬 서버에 연결하세요. 번역 시 선택한 글을 설정한 서비스로 전송하며, 단어를 펼치거나 저장할 때 문맥도 전송할 수 있습니다. 해당 언어의 로컬 음성을 이용하거나 OpenAI 음성을 선택할 수 있습니다. 후자는 읽을 내용을 OpenAI에 보냅니다. 서비스 이용료가 발생할 수 있습니다.
+화면 언어와 번역할 언어는 각각 8개 언어 중에서 선택합니다. 설정과 API 키, 단어장은 현재 Chrome 프로필에 저장됩니다. 단어와 예문을 JSON 파일로 내보내거나 다시 가져올 수 있습니다.
+
+본인의 OpenAI 또는 Anthropic API 키를 입력하거나 OpenAI API와 호환되는 게이트웨이 또는 로컬 모델 서버를 연결하세요. 번역을 요청하면 선택한 글이 설정한 서비스로 전송되며, 단어 뜻을 펼치거나 저장할 때도 원문이 전송될 수 있습니다. 시스템 음성은 기기에 설치된 해당 언어의 음성을 사용합니다. OpenAI 음성을 선택하면 읽을 내용이 OpenAI로 전송됩니다. 외부 API 사용에 요금이 부과될 수 있습니다.
 
 ## es · LingoTap – Traductor con IA y vocabulario de inglés
 
@@ -72,11 +80,13 @@ Traduce el texto seleccionado, escucha la pronunciación y guarda palabras en in
 
 **Detailed description**
 
-Selecciona una palabra o un párrafo y pulsa «Traducir» para ver su significado en contexto sin salir de la página. También puedes usar el menú contextual. Escucha la pronunciación y guarda la palabra con la frase original, su traducción y ejemplos para repasarla.
+Lee en inglés sin perder el hilo del artículo. Si una palabra no encaja con el significado que conoces, selecciona la frase y pulsa «Traducir». Verás la traducción en la misma página y podrás comparar el sentido de la palabra con el pasaje original.
 
-Elige por separado el idioma de la interfaz y el de destino. Hay ocho opciones: español, inglés, chino simplificado, chino tradicional (Taiwán), japonés, coreano, italiano y francés. El vocabulario se guarda en tu perfil de Chrome y se puede exportar o restaurar en JSON.
+Abre la palabra para explorar otras acepciones y ejemplos. Escucha cómo se pronuncia por separado o reproduce la frase completa. Guarda la expresión en tu cuaderno de vocabulario con la frase en la que la encontraste y su traducción.
 
-Usa tu propia clave de API de OpenAI o Anthropic, o conecta una pasarela o servidor local compatible con OpenAI. Al traducir, se envía la selección al servicio configurado. Al ampliar o guardar una palabra también se puede enviar el contexto. Usa una voz local compatible o la voz opcional de OpenAI, que envía el texto a OpenAI. El proveedor puede cobrar por el uso.
+Puedes elegir entre ocho idiomas para la interfaz y, por separado, para la traducción. Los ajustes, las claves de API y el vocabulario se guardan en tu perfil de Chrome. Exporta tus palabras y ejemplos como archivo JSON para hacer una copia o importarlos más adelante.
+
+Necesitas tu propia clave de API de OpenAI o Anthropic, o acceso a una pasarela o un modelo local compatible con la API de OpenAI. Al traducir, el texto seleccionado se envía al servicio configurado. Al consultar acepciones o guardar una palabra, también puede enviarse el contexto. La lectura en voz alta utiliza una voz local compatible. Si eliges la voz de OpenAI, el texto que reproduzcas se enviará a OpenAI. Los proveedores externos pueden cobrar por el uso de sus API.
 
 ## it · LingoTap – Traduttore IA e vocabolario inglese
 
@@ -84,11 +94,13 @@ Traduci il testo selezionato, ascolta la pronuncia e salva le parole inglesi con
 
 **Detailed description**
 
-Seleziona una parola o un brano e fai clic su «Traduci» per scoprire il significato nel contesto della frase. Puoi anche usare il menu contestuale. Ascolta la pronuncia e salva la parola con la frase originale, la traduzione e gli esempi per il ripasso.
+Quando leggi un articolo in inglese, può capitare che il significato abituale di una parola non torni. Seleziona la frase e fai clic su «Traduci» per confrontare l’originale con la traduzione e capire come viene usata la parola in quel passaggio.
 
-Scegli separatamente la lingua dell’interfaccia e quella di destinazione tra italiano, inglese, cinese semplificato, cinese tradizionale (Taiwan), giapponese, coreano, spagnolo e francese. Il vocabolario rimane nel profilo Chrome e si può esportare o ripristinare in formato JSON.
+Apri la voce per confrontare accezioni ed esempi. Puoi ascoltare la pronuncia della singola parola o l’intera frase. Salva l’espressione nel tuo quaderno di vocaboli insieme all’originale e alla traduzione, così ritroverai il contesto quando vorrai ripassarla.
 
-Usa la tua chiave API OpenAI o Anthropic oppure collega un gateway o un server locale compatibile con OpenAI. La traduzione invia il testo selezionato al servizio configurato. Aprire o salvare una parola può inviare anche il contesto. Puoi usare una voce locale compatibile o la voce facoltativa di OpenAI, che invia il testo a OpenAI. Il servizio può essere a pagamento.
+L’interfaccia e la traduzione offrono otto lingue, selezionabili separatamente. Impostazioni, chiavi API e vocaboli vengono salvati nel profilo Chrome in uso. Puoi esportare parole ed esempi in formato JSON e importarli da un backup.
+
+Serve una tua chiave API di OpenAI o Anthropic, oppure un gateway o un servizio locale compatibile con le API di OpenAI. Quando chiedi una traduzione, il testo selezionato viene inviato al servizio configurato. Anche consultare altre accezioni o salvare una parola può comportare l’invio del contesto. La lettura ad alta voce usa una voce locale compatibile. Se scegli la voce di OpenAI, il testo da leggere viene inviato a OpenAI. I fornitori esterni possono addebitare costi per le chiamate API.
 
 ## fr · LingoTap – Traduction IA et vocabulaire anglais
 
@@ -96,11 +108,30 @@ Traduisez une sélection, écoutez la prononciation et enregistrez les mots angl
 
 **Detailed description**
 
-Sélectionnez un mot ou un passage et cliquez sur « Traduire » pour en comprendre le sens dans la phrase. La traduction est aussi accessible par clic droit. Écoutez la prononciation et enregistrez le mot avec sa phrase d’origine, sa traduction et des exemples pour le réviser.
+Dans une documentation en anglais, un mot familier peut prendre un sens inattendu. Sélectionnez la phrase et cliquez sur « Traduire » pour lire sa traduction sur place et retrouver le sens du mot dans ce passage.
 
-Choisissez séparément la langue de l’interface et la langue cible parmi le français, l’anglais, le chinois simplifié, le chinois traditionnel (Taïwan), le japonais, le coréen, l’espagnol et l’italien. Votre vocabulaire reste dans votre profil Chrome et peut être exporté ou restauré au format JSON.
+Dépliez le mot pour comparer ses sens et ses exemples. Écoutez sa prononciation, puis la phrase entière. Un clic sur ＋ permet de conserver le mot, la phrase d’origine et sa traduction dans votre carnet de vocabulaire pour les revoir ensemble.
 
-Utilisez votre clé API OpenAI ou Anthropic, ou connectez une passerelle ou un serveur local compatible avec OpenAI. La traduction transmet la sélection au service configuré. Afficher ou enregistrer un mot peut également transmettre son contexte. Utilisez une voix locale compatible ou la voix facultative d’OpenAI, qui envoie le texte à OpenAI. Des frais peuvent s’appliquer.
+La langue de l’interface et la langue de traduction se choisissent indépendamment parmi huit langues. Vos réglages, vos clés API et votre carnet sont enregistrés dans votre profil Chrome. Les mots et les exemples peuvent être exportés en JSON ou importés depuis une sauvegarde.
+
+Utilisez votre propre clé API OpenAI ou Anthropic, ou connectez une passerelle ou un modèle local compatible avec l’API d’OpenAI. Lorsque vous demandez une traduction, la sélection est envoyée au service configuré. Consulter d’autres sens ou enregistrer un mot peut aussi lui transmettre le contexte. La lecture à voix haute utilise une voix locale compatible. Si vous choisissez la voix d’OpenAI, le texte à lire est envoyé à OpenAI. Les fournisseurs tiers peuvent facturer les appels à leur API.
+
+## Store configuration checklist
+
+| Field | Prepared value |
+|---|---|
+| Extension | LingoTap · cfdncgeodbegdpcedkcgnofdkpnkmjdg · 1.0.7 |
+| Category | Education · language learning through everyday reading |
+| Distribution | Public |
+| Regions | All applicable regions offered to this publisher. Check the existing region selection before applying any change. |
+| Pricing | Free to install. Users supply their translation service. Third-party translation and optional OpenAI speech may incur charges. |
+| Default language | English (`en`). Provide each of the eight descriptions and its matching set of five screenshots. |
+| Privacy Policy | [LingoTap Privacy Policy](https://github.com/kaka-milan-22/LingoTap/blob/code/PRIVACY.md) |
+| Support | [GitHub Issues](https://github.com/kaka-milan-22/LingoTap/issues) |
+| Homepage | [LingoTap on GitHub](https://github.com/kaka-milan-22/LingoTap) |
+| Images | [Store icon](../public/icon/128.png), [localized screenshot sets](store/screenshots/), [global small tile](store/promotional/small.png), [global marquee](store/promotional/marquee.png) |
+
+The following sections give the single purpose, permission justifications, data disclosures and reviewer instructions. These are proposed Dashboard values for this version. Live account settings and any attestations require publisher review. [Listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) · [Distribution](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution) · [Categories](https://developer.chrome.com/docs/webstore/best-practices)
 
 ## Privacy practices · English
 
@@ -155,16 +186,34 @@ Certify the Dashboard data-use statements only after validating the distributed 
 | OpenAI voice | Sends words, original passages or examples chosen for playback, including text in the vocabulary book, to https://api.openai.com/v1/audio/speech. Uses the OpenAI translation key when selected, otherwise a separate OpenAI speech key. Returns MP3 for playback. No microphone capture or persistent audio storage was found. |
 | Local settings and vocabulary | chrome.storage.local, not chrome.storage.sync. Background restricts local storage access to trusted extension contexts and passes only UI preferences to the content script. No app-layer encryption of stored API keys. JSON backup contains vocabulary, source text and translations, without credentials or configuration. Import/Export is local. |
 
-## Submission assets and reviewer instructions
+## Reviewer instructions
 
-Store icon (128 × 128) and inline translation screenshot (1280 × 800, opaque PNG): [icon](../public/icon/128.png) · [screenshot](store/inline-translation.png). The screenshot uses the bundled translation overlay with sample text and a fixture response.
+1. Open LingoTap from the toolbar and choose Settings. Select OpenAI or Claude and enter a valid API key, or choose Custom and enter an OpenAI-compatible API base URL and text model ID. A local service can be used without a key if it accepts unauthenticated requests. Grant access to the chosen API host. Click Test Translation, then Save.
+2. On an ordinary English webpage, select a sentence containing an unfamiliar word. Click Translate. Compare the translation with the original, expand the word’s meanings, then click ＋. Open Vocabulary from the toolbar to find the source sentence, translation and examples. Export JSON and import the backup to check the vocabulary workflow.
+3. With a local voice installed for the source language, use the speaker buttons to hear the word and the original passage. Optional OpenAI speech requires an OpenAI key and host access even if the translation provider is different. Change the interface language in Settings and verify that the saved translation target remains independent.
 
-Open Settings, select a provider authorized to process the sample text, enter a model ID and any required API key, grant host access, and save. Select a sentence on an HTTP or HTTPS page, click Translate, expand a word, and save it. Open Vocabulary from the toolbar to inspect the saved example. System voice needs an installed local voice for the source language. Supply working reviewer access through the private Dashboard channel if required.
+If private reviewer access is needed for a cloud service, provide it through the Dashboard’s private reviewer channel. The release contains no reviewer credentials.
 
-## Open distribution questions
+## Package and artwork review
 
+The reviewed package is `lingotap-1.0.7-chrome.zip`, built from source commit `33d26a5a8c6c375ccc8cccdba34077ccb1c53ca0`. Its SHA256 is `6e9b9f452ce64bccff8552450accec5abe0aa30cea6901ef0525c52036ebd47c`. The original GitHub Release with the same version number predates localization.
 
-Verify the live provider and reviewer setup, then complete the publisher account, privacy fields and distribution settings in the Developer Dashboard.
+All eight titles and short descriptions match the package catalogs. The detailed descriptions introduce reading and vocabulary work first, then explain provider setup, charges, data transfers and local storage. UI labels in the artwork come from the release itself. The README at the accepted commit uses an older display name for the optional Marin voice; the store materials follow the packaged Settings label. The provider, speech destination and local storage disclosures follow PRIVACY.md and the packaged implementation.
+
+Each locale has five full-bleed 1280 × 800 RGB PNGs. Both global tiles are opaque RGB PNGs (440 × 280 and 1400 × 560). Google accepts PNG or JPEG for the tiles; the export uses no alpha channel. Screenshots show real controls with illustrative provider responses. Artwork contains no account details or real API addresses. Google’s review and any ranking or conversion change can only be evaluated after submission and publication. [Image guidance](https://developer.chrome.com/docs/webstore/images) · [Listing requirements](https://developer.chrome.com/docs/webstore/program-policies/listing-requirements)
+
+### Reproduce and preview
+
+From the repository root, install the locked development dependencies with `npm ci`. Use `npx playwright install chromium` if the matching Chrome for Testing browser is missing. Pass the path to the accepted ZIP; the capture script verifies its digest before extracting it into a temporary directory.
+
+```sh
+node docs/store/tools/capture.mjs /path/to/lingotap-1.0.7-chrome.zip
+uv run docs/store/tools/preview.py
+```
+
+To regenerate one locale, add its directory name as the last argument. The English run also renders the two global tiles. The script creates a disposable Chrome profile, loads the unpacked ZIP, and uses an example reading page. The test worker supplies deterministic provider responses and a simulated grant limited to the example model origin. Selecting, translating, expanding and saving go through LingoTap’s own UI. The Settings and Vocabulary captures use the running extension. English artwork uses the default Simplified Chinese translation target. The other seven sets match the target to the interface language.
+
+Open the [offline preview](store/preview.html) in a browser. Choose a language, select a thumbnail, or open the main image at its original resolution. No service or account is needed.
 
 ## Sources
 
