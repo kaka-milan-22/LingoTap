@@ -2,6 +2,8 @@
 
 Release candidate v1.0.7. Browser regression tests use fixture responses. Live provider access and Developer Dashboard approval are separate checks.
 
+Build the store ZIP from the current `code` branch with `npm ci` and `npm run zip`. The asset attached to GitHub tag `v1.0.7` predates localization.
+
 Chrome reads each name and summary from the uploaded package. Enter each detailed description in its matching Dashboard locale.
 
 ## en · LingoTap – AI Translator & English Vocabulary Builder

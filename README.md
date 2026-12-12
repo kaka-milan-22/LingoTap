@@ -24,9 +24,9 @@ Built with WXT and TypeScript, LingoTap offers eight interface and translation l
 
 ### Install the Chrome extension
 
-1. **Download and extract** the [original v1.0.7 ZIP, before localization](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.7/lingotap-1.0.7-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
-2. **Load the extension.** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Choose the folder containing `manifest.json`.
-3. **Open Settings.** Pin LingoTap in the extensions menu, click its toolbar icon, then select **Settings**.
+Install LingoTap from the [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg), pin it in the extensions menu, then open **Settings** from the toolbar.
+
+To try the eight-language build from source, use the `code` branch. The GitHub tag `v1.0.7` points to the earlier build.
 
 ### Build from source
 

@@ -6,8 +6,9 @@ export const uiNames = {
 export type UI = keyof typeof uiNames;
 export const uiLocale = (ui: UI) => ui === "zh" ? "zh-CN" : ui;
 
-export function browserUI(locale = globalThis.chrome?.i18n?.getUILanguage?.() ?? "en"): UI {
-  const tag = locale.replaceAll("_", "-").toLowerCase();
+export function browserUI(locale?: string): UI {
+  const browserLocale = locale ?? globalThis.chrome?.i18n?.getUILanguage?.() ?? "en";
+  const tag = browserLocale.replaceAll("_", "-").toLowerCase();
   if (/^zh-(hant|tw|hk|mo)(-|$)/.test(tag)) return "zh-TW";
   const language = tag.split("-")[0];
   return Object.hasOwn(uiNames, language) ? language as UI : "en";

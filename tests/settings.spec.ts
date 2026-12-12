@@ -22,6 +22,7 @@ test("Settings explains the destination and binds custom keys to their origin", 
   await page.addInitScript(() => {
     const sendMessage = (window as unknown as { settingsRpc: (message: unknown) => Promise<unknown> }).settingsRpc;
     Object.assign(window.chrome ??= {} as typeof chrome, {
+      i18n: { getUILanguage: () => "fr-CA" },
       permissions: { request: async () => true },
       storage: { onChanged: { addListener() {} } },
       runtime: { sendMessage },

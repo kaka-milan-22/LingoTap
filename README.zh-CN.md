@@ -24,9 +24,9 @@ LingoTap 基于 WXT 和 TypeScript，提供 8 种界面和翻译语言。首次�
 
 ### 安装 Chrome 扩展
 
-1. **下载并解压** [原版 v1.0.7 ZIP（不含本次多语言更新）](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.7/lingotap-1.0.7-chrome.zip)。把解压目录放在准备长期保留的位置，Chrome 会从那里加载扩展。
-2. **加载扩展。** 打开 `chrome://extensions`，开启 **Developer mode**，点 **Load unpacked**，选择包含 `manifest.json` 的目录。
-3. **打开设置。** 在扩展菜单中固定 LingoTap，点击工具栏图标，再选择 **Settings**。
+从 [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg) 安装 LingoTap，在扩展菜单中固定它，再从工具栏打开**设置**。
+
+如需从源码试用八语版本，请使用 `code` 分支。GitHub 上的 `v1.0.7` tag 对应较早的构建。
 
 ### 从源码构建
 

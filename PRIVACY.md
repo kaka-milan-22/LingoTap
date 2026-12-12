@@ -1,6 +1,6 @@
 # LingoTap Privacy Policy
 
-Last updated December 10, 2026
+Last updated December 12, 2026
 
 ## What LingoTap does
 
@@ -21,6 +21,8 @@ System voice uses the browser’s Web Speech API to read the text you choose. It
 If you enable OpenAI speech and use a speaker control, LingoTap sends the text to OpenAI with an API key and speech settings to generate AI audio. This can include words, passages and examples from the translation overlay or vocabulary book. The extension plays the returned audio and does not save it to the vocabulary book. LingoTap does not request microphone access.
 
 ## Local storage, backups and deletion
+
+On first use, LingoTap reads Chrome’s interface language locally to choose its initial interface and translation target. You can change either preference in Settings.
 
 Provider settings, API keys and saved vocabulary are kept in the extension’s local storage in the current Chrome profile. Chrome restricts this storage to trusted extension contexts. The Settings page can display stored keys. Content scripts receive display preferences and the translation destination. LingoTap does not add application-level encryption to stored keys or use Chrome sync storage. Saved entries can include the original text, its translation, words, meanings, pronunciation information and examples. JSON export creates a local vocabulary file and excludes settings and API keys. Import reads the file you choose and merges its vocabulary into your local book. Exported files can contain content from your selections.
 
