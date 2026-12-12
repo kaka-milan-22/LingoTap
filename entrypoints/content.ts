@@ -1,3 +1,4 @@
+import { tr, uiLocale, type Message } from "../lib/i18n";
 import { createReader } from "../lib/reader";
 import { renderSenses } from "../lib/senses";
 import css from "../lib/overlay.css?inline";
@@ -25,7 +26,7 @@ export default defineContentScript({
     let host: HTMLElement | undefined,
       box: HTMLElement,
       draw: (() => void) | undefined;
-    const t = (en: string, zh: string) => (p.ui === "en" ? en : zh);
+    const t = (key: Message, value?: string | number) => tr(p.ui, key, value);
     const node = (tag: string, text = "") => {
       const n = document.createElement(tag);
       n.textContent = text;
@@ -38,7 +39,7 @@ export default defineContentScript({
       b.onclick = (event) => { if (event.isTrusted) fn(); };
       return b;
     }
-    const reader = createReader(() => p.speech, () => t("Stop reading", "停止朗读"));
+    const reader = createReader(() => p.speech, () => t("stopReading"));
     function close() {
       reader.stop();
       version++;
@@ -77,7 +78,7 @@ export default defineContentScript({
         };
       }
       box.className = "box " + p.theme;
-      box.lang = p.ui === "en" ? "en" : "zh-CN";
+      box.lang = uiLocale(p.ui);
       box.replaceChildren();
       view();
       position();
@@ -89,7 +90,7 @@ export default defineContentScript({
         const arrow = btn("▾", () => split(!open));
         arrow.setAttribute(
           "aria-label",
-          t("Choose target language", "选择目标语言"),
+          t("chooseTarget"),
         );
         arrow.setAttribute("aria-expanded", String(open));
         bar.append(
@@ -107,7 +108,7 @@ export default defineContentScript({
       });
     }
     function translateLabel() {
-      const label = t("Translate", "翻译");
+      const label = t("translate");
       return p.destination ? label + " → " + p.destination : label;
     }
     function panel() {
@@ -122,7 +123,7 @@ export default defineContentScript({
       const id = ++version,
         original = source,
         destination = p.destination;
-      paint(() => panel().append(t("Translating…", "翻译中…")));
+      paint(() => panel().append(t("translating")));
       try {
         const r = await rpc<Result & { saved: string[]; target: Target }>("translate", {
           source: original,
@@ -139,13 +140,13 @@ export default defineContentScript({
             position();
           };
           const pronounce = (text: string) => {
-            const button = reader.button(text, r.sourceLanguage, t("Pronounce ", "朗读 ") + text, report);
+            const button = reader.button(text, r.sourceLanguage, t("pronounce") + text, report);
             button.classList.add("word-read");
             return button;
           };
           n.append(node("p", r.translation));
           if (r.words.length)
-            n.append(node("h3", t("Key vocabulary", "重点词汇")));
+            n.append(node("h3", t("keyVocabulary")));
           for (const word of r.words) {
             const row = node("div"),
               name = node("span");
@@ -176,7 +177,7 @@ export default defineContentScript({
               body.hidden = false;
               toggle.textContent = "▾";
               toggle.setAttribute("aria-expanded", "true");
-              body.textContent = t("Loading…", "加载中…");
+              body.textContent = t("loading");
               position();
               try {
                 const senses = await load();
@@ -198,7 +199,7 @@ export default defineContentScript({
                 position();
               }
             });
-            toggle.setAttribute("aria-label", t("Meanings and examples for ", "释义和例句 ") + word.term);
+            toggle.setAttribute("aria-label", t("meanings") + word.term);
             toggle.setAttribute("aria-expanded", "false");
             const add = btn(saved.has(word.term) ? "✓" : "＋", async () => {
               add.disabled = true;
@@ -217,7 +218,7 @@ export default defineContentScript({
                 });
                 saved.add(word.term);
                 add.textContent = "✓";
-                add.setAttribute("aria-label", t("Saved", "已收藏"));
+                add.setAttribute("aria-label", t("saved"));
               } catch (e) {
                 add.disabled = false;
                 n.append(node("p", explain(e, p.ui)));
@@ -228,13 +229,13 @@ export default defineContentScript({
             add.setAttribute(
               "aria-label",
               add.disabled
-                ? t("Saved", "已收藏")
-                : t("Save ", "收藏 ") + word.term,
+                ? t("saved")
+                : t("saveTerm") + word.term,
             );
             row.append(toggle, name, add);
             n.append(row, body);
           }
-          n.append(reader.button(original, r.sourceLanguage, t("Read original aloud", "朗读原文"), report));
+          n.append(reader.button(original, r.sourceLanguage, t("readOriginal"), report));
         });
       } catch (e) {
         if (id !== version) return;

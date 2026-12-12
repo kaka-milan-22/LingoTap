@@ -1,3 +1,4 @@
+import { uiNames, browserUI, tr, type UI, type Message } from "./i18n";
 export const languages = {
   "zh-CN": ["Simplified Chinese", "简体中文"],
   "zh-TW": ["Traditional Chinese (Taiwan)", "繁體中文（台灣）"],
@@ -10,7 +11,7 @@ export const languages = {
 } as const;
 export type Target = keyof typeof languages;
 export type Prefs = {
-  ui: "en" | "zh";
+  ui: UI;
   target: Target;
   theme: "dark" | "light";
   speech: "system" | "openai";
@@ -23,9 +24,10 @@ export type Config = Omit<Prefs, "destination"> & {
   key: string;
   speechKey: string;
 };
+const ui = browserUI();
 export const defaults: Config = {
-  ui: "en",
-  target: "zh-CN",
+  ui,
+  target: ui === "en" || ui === "zh" ? "zh-CN" : ui,
   theme: "dark",
   speech: "system",
   speechKey: "",
@@ -49,7 +51,7 @@ export function prefs(c: Config): Prefs {
 }
 export const privacyURL = "https://github.com/kaka-milan-22/LingoTap/blob/code/PRIVACY.md";
 export function lang(target: Target, ui: Prefs["ui"]) {
-  return languages[target][ui === "en" ? 0 : 1];
+  return new Intl.DisplayNames([ui], { type: "language" }).of(target) ?? languages[target][0];
 }
 export type Word = { term: string; meaning: string };
 export type Sense = {
@@ -120,7 +122,7 @@ export function parseConfig(value: unknown): Config {
   if (Object.keys(c).some(k => !Object.hasOwn(defaults, k)) ||
       !Object.keys(defaults).every(k => typeof c[k as keyof Config] === "string") ||
       !["openai", "claude", "custom"].includes(c.provider) ||
-      !["en", "zh"].includes(c.ui) || !Object.hasOwn(languages, c.target) ||
+      !Object.hasOwn(uiNames, c.ui) || !Object.hasOwn(languages, c.target) ||
       !["light", "dark"].includes(c.theme) || !["system", "openai"].includes(c.speech))
     throw Error("format");
   endpoint(c);
@@ -144,87 +146,13 @@ export async function rpc<T>(
   if (!res?.ok) throw Error(res?.error || "unknown");
   return res.value;
 }
-const messages: Record<string, [string, string]> = {
-  speechKey: [
-    "Enter an OpenAI API key for read-aloud in Settings.",
-    "请在设置中填写用于朗读的 OpenAI API Key。",
-  ],
-  speechLength: [
-    "Select up to 4,096 characters for AI read-aloud.",
-    "AI 朗读每次最多支持 4096 个字符，请缩短选区。",
-  ],
-  base: [
-    "Enter an HTTPS API base URL, or HTTP on localhost. Include the API path, such as /v1.",
-    "请输入 HTTPS API Base URL，本机可使用 HTTP。请包含 /v1 等 API 路径。",
-  ],
-  modelList: [
-    "The service did not return a usable model list.",
-    "服务未返回可用的模型列表。",
-  ],
-  model: [
-    "Enter the model ID used by your service.",
-    "请输入服务支持的 Model ID。",
-  ],
-  key: [
-    "Enter the API key for the selected provider in Settings.",
-    "请在设置中填写当前服务商的 API Key。",
-  ],
-  permission: [
-    "Allow access to this API host in Settings, then save.",
-    "请在设置中允许访问该 API 地址并保存。",
-  ],
-  network: [
-    "Connection failed. Check the base URL, network and local service.",
-    "连接失败。请检查服务地址、网络和本地服务状态。",
-  ],
-  timeout: [
-    "Request timed out. Retry or select a faster model.",
-    "请求超时。请重试或更换模型。",
-  ],
-  auth: [
-    "Authentication failed. Check your API key and model access.",
-    "鉴权失败。请检查 API Key 和模型权限。",
-  ],
-  limit: [
-    "Rate or quota limit reached. Check your quota or retry later.",
-    "已触及速率或额度限制。请检查额度或稍后重试。",
-  ],
-  format: [
-    "Invalid model response. Try a model that can return JSON.",
-    "模型返回格式错误。请更换支持 JSON 输出的模型。",
-  ],
-  backup: [
-    "Invalid backup. Choose a version 1 LingoTap vocabulary JSON file.",
-    "备份无效。请选择版本为 1 的 LingoTap 生词本 JSON 文件。",
-  ],
-  unknown: [
-    "Operation failed. Reload the page and retry.",
-    "操作失败。请刷新后重试。",
-  ],
-  retiredProvider: ["Choose a supported API endpoint in Settings.", "请在设置中选择受支持的 API 地址。"],
-  destination: [
-    "The translation destination changed or is missing. Check Settings and select the text again.",
-    "翻译发送目标已更改或尚未配置。请检查设置并重新划词。",
-  ],
-  localVoice: [
-    "No local system voice matches this language. Install a local voice and try again.",
-    "没有匹配此语言的本地系统语音。请安装本地语音后重试。",
-  ],
-  voice: [
-    "Speech unavailable. Check the installed system voices.",
-    "朗读不可用。请检查系统语音。",
-  ],
-};
+const errors = new Set(["speechKey", "speechLength", "base", "modelList", "model", "key", "permission", "network", "timeout", "auth", "limit", "format", "backup", "unknown", "retiredProvider", "destination", "localVoice", "voice"]);
 export function publicError(err: unknown) {
   const code = err instanceof Error ? err.message : "";
-  return Object.hasOwn(messages, code) || /^HTTP \d{3}$/.test(code) ? code : "unknown";
+  return errors.has(code) || /^HTTP \d{3}$/.test(code) ? code : "unknown";
 }
 export function explain(err: unknown, ui: Prefs["ui"]) {
   const code = err instanceof Error ? err.message : String(err);
-  return /^HTTP \d{3}$/.test(code)
-    ? code +
-        (ui === "en"
-          ? " · Check the API path and model ID."
-          : " · 请检查 API 路径和模型 ID。")
-    : (messages[code] || messages.unknown)[ui === "en" ? 0 : 1];
+  if (/^HTTP \d{3}$/.test(code)) return code + " · " + tr(ui, "httpHint");
+  return tr(ui, errors.has(code) ? `${code}Error` as Message : "unknownError");
 }

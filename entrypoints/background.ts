@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import {
   check,
   defaults,
@@ -41,7 +42,7 @@ export default defineBackground(() => {
     };
   }
   const title = (c: Config) => {
-    const label = c.ui === "en" ? "Translate selection" : "翻译选中文字";
+    const label = tr(c.ui, "selection");
     const to = destination(c);
     return to ? label + " → " + to : label;
   };
@@ -78,7 +79,7 @@ export default defineBackground(() => {
       if (!sender.id || sender.id !== chrome.runtime.id) throw Error("unknown");
       const options = chrome.runtime.getURL("options.html");
       const trusted = sender.url?.split("#")[0] === options &&
-        sender.origin === new URL(options).origin && sender.frameId === 0;
+        sender.origin === `chrome-extension://${chrome.runtime.id}` && sender.frameId === 0;
       if (!trusted) {
         if (sender.tab?.id == null || !sender.url) throw Error("unknown");
         const url = new URL(sender.url);

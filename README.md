@@ -6,7 +6,7 @@
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.7/lingotap-1.0.7-chrome.zip">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a> · <a href="PRIVACY.md">Privacy Policy</a></p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg">Download for Chrome</a> · <a href="#installation">Installation guide</a> · <a href="#supported-llm-models">Supported models</a> · <a href="PRIVACY.md">Privacy Policy</a></p>
 
 <p align="center"><sub>Desktop Chrome · Manifest V3 · 8 target languages · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -18,13 +18,13 @@
   <img src="design/lingotap-overview.png" width="360" alt="LingoTap translating “Drain the node before maintenance” into Chinese and saving “drain” with its example sentence">
 </p>
 
-Built with WXT and TypeScript, LingoTap defaults to an English interface, Simplified Chinese translations, and a dark theme. Change each independently in Settings.
+Built with WXT and TypeScript, LingoTap offers eight interface and translation languages. New profiles follow the browser language when supported, with English as the fallback. The initial translation target follows the interface, except that English defaults to Simplified Chinese. Adjust the interface, target and dark theme independently in Settings.
 
 ## Installation
 
 ### Install the Chrome extension
 
-1. **Download and extract** the [LingoTap v1.0.7 ZIP](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.7/lingotap-1.0.7-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
+1. **Download and extract** the [original v1.0.7 ZIP, before localization](https://github.com/kaka-milan-22/LingoTap/releases/download/v1.0.7/lingotap-1.0.7-chrome.zip). Keep the extracted folder where you want Chrome to load it from.
 2. **Load the extension.** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Choose the folder containing `manifest.json`.
 3. **Open Settings.** Pin LingoTap in the extensions menu, click its toolbar icon, then select **Settings**.
 
@@ -40,7 +40,7 @@ npm run zip
 
 Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.7-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
-#Source version **v1.0.7** restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
+Source version **v1.0.7** restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
 
 ## First translation
 

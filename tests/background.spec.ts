@@ -81,6 +81,7 @@ test("background enforces sender, payload and host permissions before using cred
   const denied = { ok: false, error: "unknown" };
   for (const sender of [
     { ...optionsSender, id: "other" }, { ...optionsSender, frameId: 1 },
+    { ...optionsSender, origin: "null" }, { ...optionsSender, origin: "chrome-extension://other" },
     { ...webSender, origin: "null" }, { ...webSender, tab: undefined },
     { ...webSender, url: "file:///fixture" },
   ]) await expect(send({ type: "settings" }, sender)).resolves.toEqual(denied);

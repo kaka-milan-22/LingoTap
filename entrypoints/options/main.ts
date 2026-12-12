@@ -1,3 +1,4 @@
+import { tr, uiLocale, uiNames, type Message } from "../../lib/i18n";
 import "./style.css";
 import { createReader } from "../../lib/reader";
 import { renderSenses } from "../../lib/senses";
@@ -22,7 +23,7 @@ const field = (id: string) =>
   el<HTMLInputElement | HTMLSelectElement>("#" + id);
 let saved: Config = { ...defaults },
   draft = { ...saved };
-const t = (en: string, zh: string) => (draft.ui === "en" ? en : zh);
+const t = (key: Message, value?: string | number) => tr(draft.ui, key, value);
 function options(id: string, values: string[][]) {
   const select = el<HTMLSelectElement>("#" + id);
   select.replaceChildren(
@@ -30,75 +31,57 @@ function options(id: string, values: string[][]) {
   );
   select.value = String(draft[id as keyof Config]);
 }
-function label(id: string, en: string, zh: string) {
-  field(id).closest("label")!.firstElementChild!.textContent = t(en, zh);
+function label(id: string, key: Message) {
+  field(id).closest("label")!.firstElementChild!.textContent = t(key);
 }
 function renderPrivacy() {
-  const to = destination(draft) || t("configured API", "配置的 API");
-  el("#dataNotice").textContent = t(
-    `Translation sends selected text, target language, model ID, and API credentials (if set) to ${to}. Expanding or saving vocabulary may also send the original context, word, and meaning. Load Models sends API credentials without page text. Test Translation sends a sample sentence. Save stores the settings on this device. Use a service authorized to process your text. The service's policies apply.`,
-    `翻译会将选中文字、目标语言、Model ID 和 API 凭据（如已填写）发送至 ${to}。展开释义或收藏词汇也可能发送原文上下文、词汇和释义。加载模型会发送 API 凭据，且不包含网页文本。测试翻译会发送示例句。保存会把设置存储在本机。请使用获准处理这些文本的服务，并遵守该服务的政策。`,
-  );
+  const to = destination(draft) || t("configuredApi");
+  el("#dataNotice").textContent = t("dataNotice", to);
   const link = el<HTMLAnchorElement>("#privacyPolicy");
   link.href = privacyURL;
-  link.textContent = t("Privacy Policy", "隐私政策");
+  link.textContent = t("privacyPolicy");
 }
 function render() {
   const book = location.hash === "#book";
-  document.documentElement.lang = draft.ui === "en" ? "en" : "zh-CN";
+  document.documentElement.lang = uiLocale(draft.ui);
   document.documentElement.dataset.theme = draft.theme;
   el("#settings").hidden = book;
   el("#book").hidden = !book;
   el("#nb").setAttribute("aria-current", book ? "page" : "false");
   el("#ns").setAttribute("aria-current", book ? "false" : "page");
-  el("#book h1").textContent = el("#nb").textContent = t(
-    "Vocabulary",
-    "生词本",
-  );
-  el("#settings h1").textContent = el("#ns").textContent = t(
-    "Settings",
-    "设置",
-  );
+  el("#book h1").textContent = el("#nb").textContent = t("vocabulary");
+  el("#settings h1").textContent = el("#ns").textContent = t("settings");
   document.title = (book ? el("#nb") : el("#ns")).textContent + " · LingoTap";
   const legends = document.querySelectorAll("legend");
-  legends[0].textContent = t("Preferences", "偏好设置");
-  legends[1].textContent = t("Model connection", "模型连接");
-  legends[2].textContent = t("Read aloud", "朗读");
-  label("speech", "Voice", "声音");
-  label("speechKey", "OpenAI speech API key", "朗读用 OpenAI API Key");
+  legends[0].textContent = t("preferences");
+  legends[1].textContent = t("connection");
+  legends[2].textContent = t("readAloud");
+  label("speech", "voice");
+  label("speechKey", "speechKey");
   options("speech", [
-    ["system", t("System voice", "系统语音")],
-    ["openai", t("OpenAI · AI-generated voice (Marin)", "OpenAI · AI 生成语音（Marin）")],
+    ["system", t("systemVoice")],
+    ["openai", t("aiVoice")],
   ]);
   el("#speechKeyRow").hidden =
     draft.speech !== "openai" || draft.provider === "openai";
   field("speechKey").value = draft.speechKey;
-  el("#speechNote").textContent = draft.speech === "system" ? t(
-    "System voice plays on this device when a matching local voice is available.",
-    "有匹配的本地语音时，系统语音仅在本机朗读。",
-  ) : t(
-    "Clicking the speaker sends the selected text to OpenAI to generate AI speech. API usage charges apply.",
-    "点击喇叭会将选中原文发送给 OpenAI 生成 AI 语音，按 API 用量计费。",
-  );
-  label("ui", "UI Language", "界面语言");
-  label("target", "Default Target Language", "默认目标语言");
-  label("theme", "Theme", "主题");
-  label("provider", "Provider", "服务商");
-  el("#modelLabel").textContent = t("Model", "模型");
-  el("#load").textContent = t("Load Models", "加载模型");
+  el("#speechNote").textContent = draft.speech === "system" ? t("systemNotice") : t("aiNotice");
+  label("ui", "uiLanguage");
+  label("target", "defaultTarget");
+  label("theme", "theme");
+  label("provider", "provider");
+  el("#modelLabel").textContent = t("model");
+  el("#load").textContent = t("loadModels");
   el("#modelToggle").setAttribute(
     "aria-label",
-    t("Show models", "显示模型列表"),
+    t("showModels"),
   );
-  label("key", "API Key", "API 密钥");
-  label("base", "API Base URL", "API 基础地址");
-  options("ui", [
-    ["en", "English"],
-    ["zh", "简体中文"],
-  ]);
+  label("key", "apiKey");
+  label("base", "baseUrl");
+  options("ui", Object.entries(uiNames));
   options("theme", [
-    ["dark", t("Dark", "深色")],
-    ["light", t("Light", "浅色")],
+    ["dark", t("dark")],
+    ["light", t("light")],
   ]);
   options(
     "target",
@@ -107,19 +90,19 @@ function render() {
   options("provider", [
     ["openai", "OpenAI"],
     ["claude", "Claude (Anthropic)"],
-    ["custom", t("Custom (OpenAI-compatible)", "自定义（兼容 OpenAI）")],
+    ["custom", t("custom")],
   ]);
   for (const k of ["model", "base", "key"] as const) field(k).value = draft[k];
   el("#baseRow").hidden = draft.provider !== "custom";
   el("#show").textContent =
     el<HTMLInputElement>("#key").type === "password"
-      ? t("Show", "显示")
-      : t("Hide", "隐藏");
+      ? t("show")
+      : t("hide");
   renderPrivacy();
-  el("#save").textContent = t("Save", "保存");
-  el("#test").textContent = t("Test Translation", "测试翻译");
-  el("#export").textContent = t("Export JSON", "导出 JSON");
-  el("#import").textContent = t("Import JSON", "导入 JSON");
+  el("#save").textContent = t("save");
+  el("#test").textContent = t("testTranslation");
+  el("#export").textContent = t("exportJson");
+  el("#import").textContent = t("importJson");
   if (book)
     void showBook().catch(
       (e) => (el("#bookStatus").textContent = explain(e, draft.ui)),
@@ -246,15 +229,12 @@ loadButton.onclick = async () => {
     if (!(await chrome.permissions.request({ origins: [url.origin + "/*"] })))
       throw Error("permission");
     if (version !== revision) return;
-    status.textContent = t("Loading models…", "正在加载模型…");
+    status.textContent = t("loadingModels");
     const ids = await rpc<string[]>("models", { config: c });
     if (version !== revision) return;
     models = ids;
     el("#modelToggle").hidden = false;
-    status.textContent = t(
-      `Loaded ${ids.length} models.`,
-      `已加载 ${ids.length} 个模型。`,
-    );
+    status.textContent = t("modelsLoaded", ids.length);
     modelInput.focus();
     modelInput.select();
     showModels();
@@ -263,7 +243,7 @@ loadButton.onclick = async () => {
       status.textContent =
         explain(e, draft.ui) +
         " " +
-        t("You can enter a model ID manually.", "也可以手动输入 Model ID。");
+        t("manualModel");
   } finally {
     if (version === revision) loadButton.disabled = false;
   }
@@ -287,14 +267,14 @@ async function submit(test: boolean) {
         throw Error("permission");
     }
     if (test) {
-      el("#status").textContent = t("Translating…", "翻译中…");
+      el("#status").textContent = t("translating");
       el("#status").textContent = (
         await rpc<Result>("test", { config: c })
       ).translation;
     } else {
       await rpc("save", { config: c });
       saved = c;
-      el("#status").textContent = t("Settings saved.", "设置已保存。");
+      el("#status").textContent = t("settingsSaved");
     }
   } catch (e) {
     el("#status").textContent = explain(e, draft.ui);
@@ -312,7 +292,7 @@ function node(tag: string, txt: string) {
   n.textContent = txt;
   return n;
 }
-const reader = createReader(() => saved.speech, () => t("Stop reading", "停止朗读"));
+const reader = createReader(() => saved.speech, () => t("stopReading"));
 async function showBook() {
   const rows = await rpc<Example[]>("book"),
     list = el("#list");
@@ -321,10 +301,7 @@ async function showBook() {
     list.append(
       node(
         "p",
-        t(
-          "Your vocabulary is empty. Select text on a page, translate it, then use ＋ beside a word.",
-          "生词本为空。选中文字并翻译后，点词汇旁的 ＋ 收藏。",
-        ),
+        t("emptyBook"),
       ),
     );
     return;
@@ -339,7 +316,7 @@ async function showBook() {
       card.append(node("h2", row.term));
       list.append(card);
     }
-    const pronounce = (text: string) => reader.button(text, row.sourceLanguage ?? "", t("Pronounce ", "朗读 ") + text,
+    const pronounce = (text: string) => reader.button(text, row.sourceLanguage ?? "", t("pronounce") + text,
       e => { el("#bookStatus").textContent = explain(e, draft.ui); });
     const meaning = node("p", row.meaning);
     if (row.ipa) meaning.prepend(row.ipa, " ", pronounce(row.term), " · ");
@@ -372,10 +349,7 @@ file.onchange = async () => {
   try {
     const backup = JSON.parse(await input.text());
     const n = await rpc<number>("import", { backup });
-    el("#bookStatus").textContent = t(
-      `Added ${n} examples.`,
-      `新增 ${n} 条例句。`,
-    );
+    el("#bookStatus").textContent = t("examplesAdded", n);
     await showBook();
   } catch (e) {
     el("#bookStatus").textContent = explain(

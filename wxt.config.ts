@@ -1,8 +1,9 @@
 import { defineConfig } from "wxt";
 export default defineConfig({
   manifest: {
-    name: "LingoTap",
-    description: "Turn everyday browsing into English learning. Hear words in context and save them with examples for review.",
+    default_locale: "en",
+    name: "__MSG_extensionName__",
+    description: "__MSG_extensionDescription__",
     permissions: ["storage", "contextMenus"],
     optional_host_permissions: ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"],
     action: {

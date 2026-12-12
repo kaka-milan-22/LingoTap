@@ -38,7 +38,17 @@ test("Settings explains the destination and binds custom keys to their origin", 
   await run.click();
   await expect(page.getByText("Test response")).toBeVisible();
   expect(calls).toEqual(["settings", "test"]);
-  await page.locator("#ui").selectOption("zh");
+  for (const [ui, label] of Object.entries({
+    ja: "設定", ko: "설정", "zh-TW": "設定", fr: "Paramètres", es: "Ajustes",
+    it: "Impostazioni", en: "Settings", zh: "设置",
+  })) {
+    await page.locator("#ui").selectOption(ui);
+    await expect(page.locator("#settings h1")).toHaveText(label);
+    await expect(page.locator("#target")).toHaveValue(defaults.target);
+    await expect(page.locator("#key")).toHaveValue("test-only");
+    await expect(page.locator("#dataNotice")).toContainText("OpenAI");
+    await expect(page.locator("#dataNotice")).not.toContainText("{value}");
+  }
   await expect(page.getByRole("link", { name: "隐私政策" })).toBeVisible();
   await page.locator("#provider").selectOption("custom");
   await page.locator("#base").fill("https://gateway.example:8443/v1");
