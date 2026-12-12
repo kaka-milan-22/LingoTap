@@ -15,7 +15,7 @@
 ## 界面速览
 
 <p align="center">
-  <img src="design/lingotap-overview.png" width="360" alt="在网页上翻译 Drain the node before maintenance，查看 drain 的语境释义并将例句加入生词本">
+  <img src="docs/store/screenshots/zh_CN/01-translate.png" width="640" alt="选中英文技术文档中有关网络缓冲区的句子，在原网页查看中文译文和 buffer 的语境释义">
 </p>
 
 LingoTap 基于 WXT 和 TypeScript，提供 8 种界面和翻译语言。首次使用时界面跟随浏览器，未支持的语言回退到英文。翻译目标默认跟随界面，英文界面默认译为简体中文。界面、翻译目标和深色主题可单独设置。
@@ -66,15 +66,15 @@ npm run zip
 
 点词汇旁的 **＋** 收藏，**✓** 表示当前词和例句已保存。同一词的不同例句显示在同一个词条下。
 
-**Export JSON** 导出 version 1 备份，内容包括词汇、语境释义、所选原文和对应译文。**Import JSON** 合并导入，按词汇和原文去重并保留已有记录。卸载扩展前可以先导出备份。API Key 和设置保存在当前 Chrome profile 的扩展本地存储中。Content Script 仅获取显示偏好和翻译结果，Background Service Worker 负责调用模型。
+**Export JSON** 导出 version 1 备份，内容包括词汇、语境释义、所选原文和对应译文。**Import JSON** 合并导入，按词汇和原文去重；若已有词条缺少详细释义和例句，可从备份补齐。卸载扩展前可以先导出备份。API Key 和设置保存在当前 Chrome profile 的扩展本地存储中。请求翻译时，Background Service Worker 会将选中文字和所需的 API 凭据发送至配置的服务。生词本备份不含设置和 API Key。
 
 ## 朗读
 
-默认使用 **系统语音**。LingoTap 根据检测到的原文语言和地区选择浏览器提供的 voice，无需朗读用的 API Key。
+默认使用 **系统语音**。LingoTap 使用与原文语言匹配的本地语音，无需朗读用的 API Key。如果没有匹配的语音，扩展会提示安装。
 
-要使用 AI 生成的语音，在 **设置 → 朗读 → 声音** 选择 **OpenAI · 自然语音（Marin）**，点击 **保存**。翻译服务商为 OpenAI 时，朗读会复用已配置的 API Key。使用其他翻译服务商时，请在 **朗读用 OpenAI API Key** 中填写 OpenAI Key。如果 Chrome 弹出权限提示，允许访问 OpenAI API。
+要使用 AI 生成的语音，在 **设置 → 朗读 → 声音** 选择 **OpenAI · AI 生成语音（Marin）**，点击 **保存**。翻译服务商为 OpenAI 时，朗读会复用已配置的 API Key。使用其他翻译服务商时，请在 **朗读用 OpenAI API Key** 中填写 OpenAI Key。如果 Chrome 弹出权限提示，允许访问 OpenAI API。
 
-此模式下，每次点击喇叭开始朗读，扩展会将选中的原文发送给 OpenAI。单次最多支持 4,096 个字符，费用计入你的 OpenAI API 账户。要切回系统朗读，选择 **系统语音** 并保存。
+此模式下，点击喇叭会将要朗读的单词、段落或例句发送给 OpenAI，使用 `gpt-4o-mini-tts` 模型和 `marin` 语音。单次最多支持 4,096 个字符，费用计入你的 OpenAI API 账户。要切回系统朗读，选择 **系统语音** 并保存。
 
 ## 验收记录
 

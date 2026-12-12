@@ -15,7 +15,7 @@
 ## Interface preview
 
 <p align="center">
-  <img src="design/lingotap-overview.png" width="360" alt="LingoTap translating “Drain the node before maintenance” into Chinese and saving “drain” with its example sentence">
+  <img src="docs/store/screenshots/en/01-translate.png" width="640" alt="LingoTap translates an English sentence about a network buffer into Chinese and shows its meaning in context">
 </p>
 
 Built with WXT and TypeScript, LingoTap offers eight interface and translation languages. New profiles follow the browser language when supported, with English as the fallback. The initial translation target follows the interface, except that English defaults to Simplified Chinese. Adjust the interface, target and dark theme independently in Settings.
@@ -68,17 +68,17 @@ Click **＋** next to a word or phrase to save its meaning in context, the selec
 
 ## Read aloud
 
-**System voice** is the default. LingoTap selects a browser voice for the detected source language and region. This mode needs no speech API key.
+**System voice** is the default. LingoTap uses a matching local voice for the source language. If none is available, it prompts you to install one. This mode needs no speech API key.
 
-For AI-generated audio, open **Settings → Read aloud → Voice**, select **OpenAI · Natural (Marin)**, and click **Save**. If OpenAI is your translation provider, LingoTap uses its configured API key. With any other provider, enter an OpenAI key in **OpenAI speech API key**. Allow access to the OpenAI API host if Chrome prompts you.
+For AI-generated audio, open **Settings → Read aloud → Voice**, select **OpenAI · AI-generated voice (Marin)**, and click **Save**. If OpenAI is your translation provider, LingoTap uses its configured API key. With any other provider, enter an OpenAI key in **OpenAI speech API key**. Allow access to the OpenAI API host if Chrome prompts you.
 
-Clicking the speaker in this mode sends the selected original text to OpenAI. Each request supports up to 4,096 characters and is billed to your OpenAI API account. To switch back, select **System voice** and save.
+Clicking a speaker in this mode sends the word, passage or example you choose to OpenAI. LingoTap requests the `gpt-4o-mini-tts` model with the `marin` voice. Each request supports up to 4,096 characters and is billed to your OpenAI API account. To switch back, select **System voice** and save.
 
 ## Back up your vocabulary
 
-**Export JSON** creates a version 1 backup containing words, contextual meanings, source examples, and translations. **Import JSON** merges entries and skips duplicates based on the word and source text. Export a backup before uninstalling if you want to keep your vocabulary.
+**Export JSON** creates a version 1 backup containing words, contextual meanings, source examples, and translations. **Import JSON** merges entries by word and source text. If an existing entry lacks vocabulary details, an imported entry can supply them. Export a backup before uninstalling if you want to keep your vocabulary.
 
-Your API key and settings stay in extension storage in the current Chrome profile. The background service worker sends translation requests to your selected provider. Vocabulary backups exclude credentials and settings.
+Settings and API keys are stored locally in the current Chrome profile. The background service worker sends the selected text and any required API credentials to your configured service when you request a translation. Vocabulary backups exclude credentials and settings.
 
 ## Verification
 
