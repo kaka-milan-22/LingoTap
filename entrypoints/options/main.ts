@@ -125,6 +125,17 @@ el("form").oninput = (e) => {
   }
   draft = { ...draft, [f.id]: f.value };
   el("#status").textContent = "";
+  if (f.id === "target") {
+    const target = draft.target;
+    void chrome.storage.local.set({ defaultTarget: target }).then(() => {
+      saved.target = target;
+    }).catch((error) => {
+      if (draft.target !== target) return;
+      draft.target = saved.target;
+      render();
+      el("#status").textContent = explain(error, draft.ui);
+    });
+  }
   if (f.tagName === "SELECT") render();
   else if (f.id === "base") renderPrivacy();
 };
@@ -273,7 +284,7 @@ async function submit(test: boolean) {
       ).translation;
     } else {
       await rpc("save", { config: c });
-      saved = c;
+      saved = { ...c, target: saved.target };
       el("#status").textContent = t("settingsSaved");
     }
   } catch (e) {
@@ -369,6 +380,13 @@ window.onhashchange = () => {
   render();
 };
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.defaultTarget) {
+    const target = changes.defaultTarget.newValue;
+    if (typeof target === "string" && Object.hasOwn(languages, target)) {
+      draft.target = saved.target = target as Target;
+      field("target").value = target;
+    }
+  }
   if (area === "local" && changes.entries && location.hash === "#book") void showBook();
 });
 rpc<{ config: Config }>("settings")

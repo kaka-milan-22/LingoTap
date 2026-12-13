@@ -22,12 +22,15 @@ async function start(page: Page, config: Record<string, unknown>, permission = t
     });
     Object.assign(window.chrome ??= {} as typeof chrome, {
       action: { onClicked: event },
-      contextMenus: { onClicked: event },
+      contextMenus: { onClicked: event, update: async () => {} },
+      tabs: { query: async () => [] },
       permissions: { contains: async () => permission },
       storage: { local: {
         remove: async (keys: string[]) => keys.forEach(key => delete storage[key]),
         setAccessLevel: async (level: { accessLevel: string }) => { storage.level = level.accessLevel; },
-        get: async (key: string) => ({ [key]: storage[key] }),
+        get: async (keys: string | string[]) => Object.fromEntries(
+          [keys].flat().map(key => [key, storage[key]]),
+        ),
         set: async (data: Record<string, unknown>) => { Object.assign(storage, data); },
       } },
       runtime: {
@@ -105,4 +108,28 @@ test("background enforces sender, payload and host permissions before using cred
   await page.evaluate(() => { chrome.permissions.contains = async () => { throw Error("fixture-secret"); }; });
   await expect(send(translate)).resolves.toEqual(denied);
   expect(await page.evaluate(() => (window as unknown as { requests: string[] }).requests)).toEqual([]);
+});
+
+test("default translation uses the independently saved target and permits a one-time override", async ({ page }) => {
+  const send = await start(page, { ...defaults, target: "zh-CN", key: "fixture" });
+  await page.evaluate(async () => {
+    await chrome.storage.local.set({ defaultTarget: "ja" });
+    window.fetch = async (_url, init) => {
+      const instruction = JSON.parse(String(init?.body)).messages[0].content;
+      return Response.json({ choices: [{ message: { content: JSON.stringify({
+        translation: instruction, sourceLanguage: "en", words: [],
+      }) } }] });
+    };
+  });
+  const message = { type: "translate", source: "Hello", destination: "OpenAI" };
+  await expect(send(message)).resolves.toMatchObject({ value: { target: "ja" } });
+  await page.evaluate(() => chrome.storage.local.set({ defaultTarget: "zh-CN" }));
+  await expect(send({ type: "save", config: { ...defaults, target: "ja", key: "fixture" } }, optionsSender))
+    .resolves.toMatchObject({ ok: true });
+  await expect(send({ type: "prefs" })).resolves.toMatchObject({ value: { target: "ja" } });
+  for (const [override, language] of [[undefined, "Japanese"], ["fr", "French"], [undefined, "Japanese"]]) {
+    await expect(send({ ...message, target: override })).resolves.toMatchObject({
+      ok: true, value: { translation: expect.stringContaining("into " + language + ".") },
+    });
+  }
 });

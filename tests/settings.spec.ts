@@ -24,7 +24,7 @@ test("Settings explains the destination and binds custom keys to their origin", 
     Object.assign(window.chrome ??= {} as typeof chrome, {
       i18n: { getUILanguage: () => "fr-CA" },
       permissions: { request: async () => true },
-      storage: { onChanged: { addListener() {} } },
+      storage: { local: { set: async (data: unknown) => Object.assign(window, { preferenceWrite: data }) }, onChanged: { addListener() {} } },
       runtime: { sendMessage },
     });
   });
@@ -54,6 +54,8 @@ test("Settings explains the destination and binds custom keys to their origin", 
   await page.locator("#provider").selectOption("custom");
   await page.locator("#base").fill("https://gateway.example:8443/v1");
   await expect(page.locator("#dataNotice")).toContainText("https://gateway.example:8443");
+  await page.locator("#target").selectOption("ja");
+  expect(await page.evaluate(() => Reflect.get(window, "preferenceWrite"))).toEqual({ defaultTarget: "ja" });
   await page.locator("#key").fill("fixture-only");
   await page.locator("#base").fill("https://gateway.example:8443/v2");
   await expect(page.locator("#key")).toHaveValue("fixture-only");

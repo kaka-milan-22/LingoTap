@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.8 — 2026-12-13
+
+- Apply the default target language immediately and keep it in sync when saving settings.
+- Show the target language on the Translate button and use it for the translation request.
+- Prevent two running copies of the extension from displaying overlapping translation controls in the same frame.
+- Include eight interface languages in the GitHub release package.
+
 ## 1.0.7 — 2026-12-12
 
 - Localized store build (after the original v1.0.7 tag): translate the manifest, settings, vocabulary, selection menu, popup and errors into eight languages. Preserve saved preferences. See the [localized store copy](docs/chrome-web-store.md).

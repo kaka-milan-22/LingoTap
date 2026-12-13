@@ -36,10 +36,11 @@ export default defineBackground(() => {
   });
   async function config(): Promise<Config> {
     await storageReady;
-    return {
-      ...defaults,
-      ...(await chrome.storage.local.get("config")).config,
-    };
+    const stored = await chrome.storage.local.get(["config", "defaultTarget"]);
+    const current = { ...defaults, ...stored.config };
+    if (typeof stored.defaultTarget === "string" && Object.hasOwn(languages, stored.defaultTarget))
+      current.target = stored.defaultTarget;
+    return current;
   }
   const title = (c: Config) => {
     const label = tr(c.ui, "selection");
@@ -133,7 +134,7 @@ export default defineBackground(() => {
               !(await chrome.permissions.contains({ origins: [endpoint(next).origin + "/*"] })))
             throw Error("permission");
           // Preferences may be saved before credentials are configured.
-          await chrome.storage.local.set({ config: next });
+          await chrome.storage.local.set({ config: next, defaultTarget: next.target });
           await chrome.contextMenus.update("translate", { title: title(next) });
           const nextPrefs = prefs(next);
           for (const tab of await chrome.tabs.query({}))

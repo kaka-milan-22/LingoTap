@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { defaults, prefs, type Config, type Example, type Sense } from "../lib/common";
+import { defaults, lang, prefs, type Config, type Example, type Sense } from "../lib/common";
 
 const fixtureUrl = "http://lingotap.test/";
 const script = resolve(".output/chrome-mv3/content-scripts/content.js");
 const first = "First selection.";
 const second = "A resilient service.";
+const translateLabel = "Translate · " + lang(defaults.target, defaults.ui) + " → ";
 const translation = "一个有韧性的服务。";
 const word = { term: "resilient", meaning: "有韧性的", ipa: "/rɪˈzɪliənt/" };
 const senses: Sense[] = [{
@@ -111,20 +112,33 @@ async function select(page: Page, id: string) {
 }
 
 test("consecutive selections translate the latest text", async ({ page }) => {
-  const { messages } = await setup(page);
+  const { messages } = await setup(page, false, { ...defaults, target: "ja" });
   await select(page, "#first");
-  await expect(page.getByRole("button", { name: "Translate → OpenAI" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Translate · Japanese → OpenAI" })).toBeVisible();
   await select(page, "#second");
-  await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+  await page.getByRole("button", { name: "Translate · Japanese → OpenAI" }).click();
   await expect(page.getByText(translation, { exact: true })).toBeVisible();
   expect(messages.map(({ type }) => type)).toEqual(["prefs", "prefs", "translate"]);
-  expect(messages.at(-1)?.source).toBe(second);
+  expect(messages.at(-1)).toMatchObject({ source: second, target: "ja" });
+});
+
+test("two extension copies cannot leave a Translate button over the result", async ({ page }) => {
+  const { messages } = await setup(page);
+  await page.evaluate(() => Object.assign(chrome.runtime, { id: "second-lingotap-copy" }));
+  await page.addScriptTag({ path: script });
+  await select(page, "#second");
+  await expect.poll(() => messages.filter(m => m.type === "prefs").length).toBe(2);
+  const button = page.getByRole("button", { name: translateLabel + "OpenAI" });
+  await button.click();
+  await expect(page.getByText(translation, { exact: true })).toBeVisible();
+  await expect(button).toHaveCount(0);
+  expect(messages.filter(m => m.type === "translate")).toHaveLength(1);
 });
 
 test("dragging across the translation selects it for copying", async ({ page }) => {
   await setup(page);
   await select(page, "#second");
-  await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+  await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
   const result = page.getByText(translation, { exact: true });
   const { left, right, y } = await result.evaluate((element) => {
     const range = document.createRange();
@@ -151,7 +165,7 @@ test("a delayed prefs failure leaves the newer popup usable", async ({ page }) =
   await select(page, "#first");
   await expect.poll(() => messages.length).toBe(1);
   await select(page, "#second");
-  const translate = page.getByRole("button", { name: "Translate → OpenAI" });
+  const translate = page.getByRole("button", { name: translateLabel + "OpenAI" });
   await expect(translate).toBeVisible();
   await rejectOldPrefs();
   await expect(translate).toBeVisible({ timeout: 1000 });
@@ -163,7 +177,7 @@ test("a delayed prefs failure leaves the newer popup usable", async ({ page }) =
 test("the translation popup stays visible at the same viewport position when scrolling", async ({ page }) => {
   await setup(page);
   await select(page, "#second");
-  await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+  await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
   const result = page.getByText(translation, { exact: true });
   await expect(result).toBeVisible();
   const before = await result.boundingBox();
@@ -182,7 +196,7 @@ test("the translation popup stays visible at the same viewport position when scr
 test("clicking outside closes the popup", async ({ page }) => {
   await setup(page);
   await select(page, "#second");
-  const translate = page.getByRole("button", { name: "Translate → OpenAI" });
+  const translate = page.getByRole("button", { name: translateLabel + "OpenAI" });
   await expect(translate).toBeVisible();
   await page.getByText("Outside the popup", { exact: true }).click();
   await expect(translate).toHaveCount(0);
@@ -191,7 +205,7 @@ test("clicking outside closes the popup", async ({ page }) => {
 test("collect saves the word with its original context, senses and examples", async ({ page }) => {
   const { messages } = await setup(page);
   await select(page, "#second");
-  await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+  await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
   await page.getByRole("button", { name: "Save resilient" }).click();
   await expect(page.getByRole("button", { name: "Saved" })).toBeDisabled();
   expect(messages.slice(-2)).toEqual([
@@ -205,7 +219,7 @@ test("selection shows the custom origin and sends no text until Translate", asyn
     ...defaults, provider: "custom", base: "http://localhost:8080/v1", key: "not-a-real-key",
   });
   await select(page, "#second");
-  const button = page.getByRole("button", { name: "Translate → http://localhost:8080" });
+  const button = page.getByRole("button", { name: translateLabel + "http://localhost:8080" });
   await expect(button).toBeVisible();
   expect(messages).toEqual([{ type: "prefs" }]);
   await button.click();
@@ -231,7 +245,7 @@ for (const localAvailable of [true, false]) {
       Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {} });
     }, localAvailable);
     await select(page, "#second");
-    await page.getByRole("button", { name: "Translate → OpenAI" }).click();
+    await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
     await page.getByRole("button", { name: "Read original aloud" }).click();
     if (!localAvailable) await expect(page.getByText(/No local system voice/)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken))

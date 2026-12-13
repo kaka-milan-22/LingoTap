@@ -6,7 +6,7 @@
 
 <p align="center">在网页上选中一句话，查看译文，听原文发音。<br>把生词和例句一起收藏，下次复习时还能看到它在原文里的用法。</p>
 
-<p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme"><img alt="Website" src="https://img.shields.io/badge/website-LingoTap-166534?style=flat-square"></a> <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome_Web_Store-install-356347?style=flat-square"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-59645d?style=flat-square"></a> <a href="https://github.com/kaka-milan-22/LingoTap/releases/tag/v1.0.7"><img alt="Source release: v1.0.7" src="https://img.shields.io/badge/release-v1.0.7-59645d?style=flat-square"></a></p>
+<p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme"><img alt="Website" src="https://img.shields.io/badge/website-LingoTap-166534?style=flat-square"></a> <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome_Web_Store-install-356347?style=flat-square"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-59645d?style=flat-square"></a> <a href="https://github.com/kaka-milan-22/LingoTap/releases/tag/v1.0.8"><img alt="Source release: v1.0.8" src="https://img.shields.io/badge/release-v1.0.8-59645d?style=flat-square"></a></p>
 
 <p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">官方网站</a> · <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg">前往 Chrome 商店</a> · <a href="https://lingotap.kakacn.com/zh-cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme#demo">交互演示</a> · <a href="https://lingotap.kakacn.com/zh-cn/guides/how-to-use-lingotap/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">使用文档</a> · <a href="https://lingotap.kakacn.com/zh-cn/guides/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">学习指南</a> · <a href="https://lingotap.kakacn.com/zh-cn/privacy/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">隐私政策</a> · <a href="https://github.com/kaka-milan-22/LingoTap/issues">报告问题</a></p>
 
@@ -28,7 +28,7 @@ LingoTap 基于 WXT 和 TypeScript，提供 8 种界面和翻译语言。首次�
 
 从 [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg) 安装 LingoTap，在扩展菜单中固定它，再从工具栏打开**设置**。
 
-如需从源码试用八语版本，请使用 `code` 分支。GitHub 上的 `v1.0.7` tag 对应较早的构建。
+GitHub Release `v1.0.8` 提供八语版本。
 
 ### 从源码构建
 
@@ -40,9 +40,9 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.7-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.0.8-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
 
-源码版本 **v1.0.7** 将凭据访问限制在 trusted extension contexts，并校验扩展消息的 sender 和 payload。详见 [CHANGELOG](CHANGELOG.md)。
+源码版本 **v1.0.8** 将凭据访问限制在 trusted extension contexts，并校验扩展消息的 sender 和 payload。详见 [CHANGELOG](CHANGELOG.md)。
 
 ## 首次翻译
 

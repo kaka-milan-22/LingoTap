@@ -26,6 +26,7 @@ export default defineContentScript({
     let host: HTMLElement | undefined,
       box: HTMLElement,
       draw: (() => void) | undefined;
+    const popupSelector = "div[data-lingotap-popup]";
     const t = (key: Message, value?: string | number) => tr(p.ui, key, value);
     const node = (tag: string, text = "") => {
       const n = document.createElement(tag);
@@ -62,9 +63,11 @@ export default defineContentScript({
         ) + "px";
     }
     function paint(view: () => void) {
-      draw = view;
       if (!host) {
+        // Separate installations have isolated scripts but share the frame's DOM.
+        if (document.documentElement.querySelector(":scope > " + popupSelector)) return;
         host = node("div");
+        host.dataset.lingotapPopup = "";
         host.style.cssText =
           "all:initial!important;display:block!important;position:fixed!important;inset:0 auto auto 0!important;z-index:2147483647!important";
         const root = host.attachShadow({ mode: "closed" }),
@@ -77,6 +80,7 @@ export default defineContentScript({
             e.preventDefault();
         };
       }
+      draw = view;
       box.className = "box " + p.theme;
       box.lang = uiLocale(p.ui);
       box.replaceChildren();
@@ -108,7 +112,7 @@ export default defineContentScript({
       });
     }
     function translateLabel() {
-      const label = t("translate");
+      const label = t("translate") + " · " + lang(p.target, p.ui);
       return p.destination ? label + " → " + p.destination : label;
     }
     function panel() {
@@ -117,7 +121,7 @@ export default defineContentScript({
       box.append(n);
       return n;
     }
-    async function run(target?: Target) {
+    async function run(target: Target = p.target) {
       // Chrome may populate the voice catalog asynchronously on its first call.
       window.speechSynthesis?.getVoices();
       const id = ++version,
@@ -277,7 +281,8 @@ export default defineContentScript({
       document,
       "click",
       (e) => {
-        if (e.target === host || (e as MouseEvent).button !== 0) return;
+        if ((e as MouseEvent).button !== 0 ||
+            (e.target instanceof Element && e.target.matches(popupSelector))) return;
         const s = selected();
         if (s) void activate(s.source, s.rect, false);
         else close();
@@ -309,7 +314,8 @@ export default defineContentScript({
       true,
     );
     ctx.addEventListener(window, "resize", position);
-    chrome.runtime.onMessage.addListener((m, sender) => {
+    const onMessage = (m: any, sender: chrome.runtime.MessageSender) => {
+      if (ctx.isInvalid) return;
       if (!sender.id || sender.id !== chrome.runtime.id || sender.tab || !m) return;
       if (m.type === "context" && typeof m.source === "string" && m.source.trim()) void activate(m.source, selected()?.rect, true);
       if (m.type === "updated" && m.prefs && typeof m.prefs.destination === "string") {
@@ -317,7 +323,11 @@ export default defineContentScript({
         p = m.prefs;
         if (draw) paint(draw);
       }
+    };
+    chrome.runtime.onMessage.addListener(onMessage);
+    ctx.onInvalidated(() => {
+      chrome.runtime.onMessage.removeListener(onMessage);
+      close();
     });
-    ctx.onInvalidated(close);
   },
 });

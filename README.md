@@ -6,7 +6,7 @@
 
 <p align="center">Select a sentence on the page to translate it and hear it read aloud.<br>Save a word with its sentence so you can revisit how it was used.</p>
 
-<p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme"><img alt="Website" src="https://img.shields.io/badge/website-LingoTap-166534?style=flat-square"></a> <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome_Web_Store-install-356347?style=flat-square"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-59645d?style=flat-square"></a> <a href="https://github.com/kaka-milan-22/LingoTap/releases/tag/v1.0.7"><img alt="Source release: v1.0.7" src="https://img.shields.io/badge/release-v1.0.7-59645d?style=flat-square"></a></p>
+<p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme"><img alt="Website" src="https://img.shields.io/badge/website-LingoTap-166534?style=flat-square"></a> <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome_Web_Store-install-356347?style=flat-square"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-59645d?style=flat-square"></a> <a href="https://github.com/kaka-milan-22/LingoTap/releases/tag/v1.0.8"><img alt="Source release: v1.0.8" src="https://img.shields.io/badge/release-v1.0.8-59645d?style=flat-square"></a></p>
 
 <p align="center"><a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">Official website</a> · <a href="https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg">Install from Chrome Web Store</a> · <a href="https://lingotap.kakacn.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme#demo">Interactive demo</a> · <a href="https://lingotap.kakacn.com/guides/how-to-use-lingotap/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">Documentation</a> · <a href="https://lingotap.kakacn.com/guides/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">Learning guides</a> · <a href="https://lingotap.kakacn.com/privacy/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lingotap_readme">Privacy policy</a> · <a href="https://github.com/kaka-milan-22/LingoTap/issues">Report an issue</a></p>
 
@@ -28,7 +28,7 @@ Built with WXT and TypeScript, LingoTap offers eight interface and translation l
 
 Install LingoTap from the [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg), pin it in the extensions menu, then open **Settings** from the toolbar.
 
-To try the eight-language build from source, use the `code` branch. The GitHub tag `v1.0.7` points to the earlier build.
+The eight-language build is available in the `v1.0.8` release.
 
 ### Build from source
 
@@ -40,9 +40,9 @@ npm run check
 npm run zip
 ```
 
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.7-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.0.8-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
-Source version **v1.0.7** restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
+Source version **v1.0.8** restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
 
 ## First translation
 
