@@ -208,7 +208,7 @@ Certify the Dashboard data-use statements only after validating the distributed 
 
 [Store icon](../public/icon/128.png) · [Screenshots by locale](store/screenshots/) · 1280 × 800 PNG. The article is synthetic. The installed ZIP generated the translations and vocabulary with Chrome Local AI. Cloud settings show an empty key.
 
-Promotional assets include the [small promo tile](store/lingotap-small-promo.png) (440 × 280) and the [marquee promo tile](store/lingotap-marquee-promo.png) (1400 × 560). The local candidate archive is `.output/lingotap-1.1.0-chrome.zip`.
+Promotional assets include the [small promo tile](store/promotional/small.png) (440 × 280) and the [marquee promo tile](store/promotional/marquee.png) (1400 × 560). The local build archive is `.output/lingotap-1.1.0-chrome.zip`.
 
 On a compatible Chrome desktop, select an English sentence on HTTPS and click Translate. Allow model downloads, save a keyword and open Vocabulary. For optional cloud features, open Settings, select Cloud AI, choose a provider authorized to process the sample text, enter a model ID and any required API key, grant host access, and save. Select a sentence on an HTTP or HTTPS page, click Translate, expand a word, and save it. Open Vocabulary from the toolbar to inspect the saved example. System voice needs an installed local voice for the source language. Supply working reviewer access through the private Dashboard channel if required.
 
