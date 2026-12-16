@@ -1,13 +1,16 @@
+import { providers, type Provider } from "../../lib/providers";
 import { tr, uiLocale, uiNames, type Message } from "../../lib/i18n";
 import "./style.css";
 import { createReader } from "../../lib/reader";
 import { renderSenses } from "../../lib/senses";
 import {
+  wordKey,
   defaults,
   destination,
   privacyURL,
   endpoint,
   check,
+  requireModel,
   explain,
   languages,
   lang,
@@ -17,30 +20,39 @@ import {
   type Example,
   type Result,
 } from "../../lib/common";
-const el = <T extends HTMLElement = HTMLElement>(s: string) =>
-  document.querySelector<T>(s)!;
-const field = (id: string) =>
-  el<HTMLInputElement | HTMLSelectElement>("#" + id);
+const el = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+el("#version").textContent = `v${chrome.runtime.getManifest().version}`;
+const field = (id: string) => el<HTMLInputElement | HTMLSelectElement>("#" + id);
 let saved: Config = { ...defaults },
   draft = { ...saved };
 const t = (key: Message, value?: string | number) => tr(draft.ui, key, value);
 function options(id: string, values: string[][]) {
   const select = el<HTMLSelectElement>("#" + id);
-  select.replaceChildren(
-    ...values.map(([value, label]) => new Option(label, value)),
-  );
+  select.replaceChildren(...values.map(([value, label]) => new Option(label, value)));
   select.value = String(draft[id as keyof Config]);
 }
 function label(id: string, key: Message) {
-  field(id).closest("label")!.firstElementChild!.textContent = t(key);
+  field(id).closest("label")!.querySelector("span")!.textContent = t(key);
 }
 function renderPrivacy() {
   const to = destination(draft) || t("configuredApi");
   el("#dataNotice").textContent = t("dataNotice", to);
+  const terms = el("#geminiTerms");
+  terms.hidden = draft.provider !== "gemini" || !!draft.local;
+  el("#geminiNotice").textContent = t("geminiNotice");
   const link = el<HTMLAnchorElement>("#privacyPolicy");
   link.href = privacyURL;
   link.textContent = t("privacyPolicy");
 }
+function refreshVoices() {
+  const voices = (window.speechSynthesis?.getVoices() ?? []).filter((v) => v.localService);
+  options("voice", [
+    ["", t("auto")],
+    ...voices.map((v) => [v.voiceURI, v.name + " · " + v.lang] as [string, string]),
+  ]);
+  field("voice").value = voices.some((v) => v.voiceURI === draft.voice) ? draft.voice! : "";
+}
+window.speechSynthesis?.addEventListener("voiceschanged", refreshVoices);
 function render() {
   const book = location.hash === "#book";
   document.documentElement.lang = uiLocale(draft.ui);
@@ -56,26 +68,28 @@ function render() {
   legends[0].textContent = t("preferences");
   legends[1].textContent = t("connection");
   legends[2].textContent = t("readAloud");
+  label("engine", "engine");
+  label("rate", "speed");
+  label("voice", "localVoice");
+  label("stream", "stream");
+  el<HTMLInputElement>("#search").placeholder = t("search");
+  field("search").setAttribute("aria-label", t("search"));
   label("speech", "voice");
   label("speechKey", "speechKey");
   options("speech", [
     ["system", t("systemVoice")],
     ["openai", t("aiVoice")],
   ]);
-  el("#speechKeyRow").hidden =
-    draft.speech !== "openai" || draft.provider === "openai";
+  el("#speechKeyRow").hidden = draft.speech !== "openai" || draft.provider === "openai";
   field("speechKey").value = draft.speechKey;
   el("#speechNote").textContent = draft.speech === "system" ? t("systemNotice") : t("aiNotice");
   label("ui", "uiLanguage");
   label("target", "defaultTarget");
   label("theme", "theme");
   label("provider", "provider");
-  el("#modelLabel").textContent = t("model");
+  el("#modelLabel").textContent = t("model") + " *";
   el("#load").textContent = t("loadModels");
-  el("#modelToggle").setAttribute(
-    "aria-label",
-    t("showModels"),
-  );
+  el("#modelToggle").setAttribute("aria-label", t("showModels"));
   label("key", "apiKey");
   label("base", "baseUrl");
   options("ui", Object.entries(uiNames));
@@ -87,44 +101,109 @@ function render() {
     "target",
     Object.keys(languages).map((k) => [k, lang(k as Target, draft.ui)]),
   );
-  options("provider", [
-    ["openai", "OpenAI"],
-    ["claude", "Claude (Anthropic)"],
-    ["custom", t("custom")],
+  const local = !!draft.local;
+  options("engine", [
+    ["local", "Chrome Local AI · " + t("free")],
+    ["cloud", t("cloud")],
   ]);
+  field("engine").value = local ? "local" : "cloud";
+  el("#engineNote").textContent = t(local ? "onDevice" : "cloudNote");
+  el("#cloud").hidden = local;
+  el("#test").hidden = local;
+  el("#speechRow").hidden = local;
+  el("#voiceRow").hidden = !local && draft.speech !== "system";
+  if (local) {
+    el("#speechKeyRow").hidden = true;
+    el("#speechNote").textContent = t("systemNotice");
+  }
+  options(
+    "rate",
+    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => [String(n), n + "×"]),
+  );
+  field("rate").value = String(draft.rate ?? 1);
+  refreshVoices();
+  options(
+    "provider",
+    Object.entries(providers).map(([id, v]) => [id, id === "custom" ? t("custom") : v.label]),
+  );
+  const info = providers[draft.provider];
+  const link = el<HTMLAnchorElement>("#getKey");
+  link.hidden = !info.keys;
+  link.href = info.keys;
+  link.textContent = t("getKey") + " · " + info.label;
+  el<HTMLInputElement>("#stream").checked = !!draft.stream;
+  el("#load").hidden = info.catalog === "manual";
+  el("#loadStatus").textContent = info.catalog === "manual" ? t("manualModel") : "";
   for (const k of ["model", "base", "key"] as const) field(k).value = draft[k];
-  el("#baseRow").hidden = draft.provider !== "custom";
+  el("#baseRow").hidden = !["qwen", "custom"].includes(draft.provider);
+  el<HTMLInputElement>("#base").placeholder =
+    draft.provider === "qwen" ? providers.qwen.base : "https://example.com/v1";
   el("#show").textContent =
-    el<HTMLInputElement>("#key").type === "password"
-      ? t("show")
-      : t("hide");
+    el<HTMLInputElement>("#key").type === "password" ? t("show") : t("hide");
   renderPrivacy();
+  validateModel();
   el("#save").textContent = t("save");
   el("#test").textContent = t("testTranslation");
   el("#export").textContent = t("exportJson");
   el("#import").textContent = t("importJson");
-  if (book)
-    void showBook().catch(
-      (e) => (el("#bookStatus").textContent = explain(e, draft.ui)),
-    );
+  if (book) void showBook().catch((e) => (el("#bookStatus").textContent = explain(e, draft.ui)));
 }
 el("form").oninput = (e) => {
   const f = e.target as HTMLInputElement;
-  if (["provider", "key", "base"].includes(f.id)) resetModels();
+  if (["provider", "key", "base", "engine"].includes(f.id)) resetModels();
+  if (f.id === "engine") {
+    const local = f.value === "local";
+    if (local)
+      draft = {
+        ...saved,
+        ui: draft.ui,
+        target: draft.target,
+        theme: draft.theme,
+        voice: draft.voice,
+        rate: draft.rate,
+      };
+    draft.local = local;
+    el("#status").textContent = "";
+    render();
+    return;
+  }
   if (f.id === "provider" && f.value !== draft.provider) {
     // Only restore credentials that belong to the selected service.
-    const restoreKey = f.value === saved.provider &&
-      (f.value !== "custom" || destination({ ...draft, provider: "custom" }) === destination(saved));
+    const restoreKey = f.value === saved.provider;
+    draft.base = restoreKey ? saved.base : "";
+    el<HTMLInputElement>("#key").type = "password";
     draft.key = restoreKey ? saved.key : "";
-    draft.model = f.value === saved.provider ? saved.model : "";
+    draft.model = restoreKey ? saved.model : providers[f.value as Provider].model;
   }
-  if (f.id === "base" && draft.provider === "custom" &&
-      destination(draft) !== destination({ ...draft, base: f.value })) {
+  if (
+    f.id === "base" &&
+    ["custom", "qwen"].includes(draft.provider) &&
+    destination({ ...draft, local: false }) !==
+      destination({ ...draft, local: false, base: f.value })
+  ) {
     draft.key = "";
     field("key").value = "";
   }
-  draft = { ...draft, [f.id]: f.value };
+  draft = {
+    ...draft,
+    [f.id]: f.id === "rate" ? Number(f.value) : f.id === "stream" ? f.checked : f.value,
+  };
   el("#status").textContent = "";
+  if (f.id === "model") validateModel();
+  if (f.id === "target") {
+    const target = draft.target;
+    void chrome.storage.local
+      .set({ defaultTarget: target })
+      .then(() => {
+        saved.target = target;
+      })
+      .catch((error) => {
+        if (draft.target !== target) return;
+        draft.target = saved.target;
+        render();
+        el("#status").textContent = explain(error, draft.ui);
+      });
+  }
   if (f.tagName === "SELECT") render();
   else if (f.id === "base") renderPrivacy();
 };
@@ -135,6 +214,17 @@ el("#show").onclick = () => {
 };
 const modelInput = el<HTMLInputElement>("#model");
 const listbox = el("#modelList");
+let submitting = false;
+function validateModel() {
+  const missing = !draft.local && !draft.model.trim();
+  modelInput.required = !draft.local;
+  modelInput.setAttribute("aria-invalid", String(missing));
+  const hint = el("#modelHint");
+  hint.hidden = !missing;
+  hint.textContent = missing ? t("modelError") : "";
+  el<HTMLButtonElement>("#test").disabled = missing || submitting;
+  el<HTMLButtonElement>("#save").disabled = missing || submitting;
+}
 const loadButton = el<HTMLButtonElement>("#load");
 let models: string[] = [],
   active = -1,
@@ -157,15 +247,14 @@ function resetModels() {
 function choose(id: string) {
   modelInput.value = id;
   draft.model = id;
+  validateModel();
   el("#status").textContent = "";
   modelInput.focus();
   closeModels();
 }
 function showModels(query = "") {
   closeModels();
-  const matches = models.filter((id) =>
-    id.toLowerCase().includes(query.toLowerCase()),
-  );
+  const matches = models.filter((id) => id.toLowerCase().includes(query.toLowerCase()));
   listbox.replaceChildren(
     ...matches.map((id, index) => {
       const option = document.createElement("div");
@@ -204,14 +293,8 @@ modelInput.onkeydown = (e) => {
   e.preventDefault();
   if (listbox.hidden) showModels();
   const count = listbox.children.length;
-  if (active >= 0)
-    listbox.children[active].setAttribute("aria-selected", "false");
-  active =
-    e.key === "ArrowDown"
-      ? (active + 1) % count
-      : active <= 0
-        ? count - 1
-        : active - 1;
+  if (active >= 0) listbox.children[active].setAttribute("aria-selected", "false");
+  active = e.key === "ArrowDown" ? (active + 1) % count : active <= 0 ? count - 1 : active - 1;
   const option = listbox.children[active];
   option.setAttribute("aria-selected", "true");
   modelInput.setAttribute("aria-activedescendant", option.id);
@@ -230,56 +313,58 @@ loadButton.onclick = async () => {
       throw Error("permission");
     if (version !== revision) return;
     status.textContent = t("loadingModels");
-    const ids = await rpc<string[]>("models", { config: c });
+    const { ids, preferred } = await rpc<{ ids: string[]; preferred?: string }>("models", {
+      config: c,
+    });
     if (version !== revision) return;
     models = ids;
     el("#modelToggle").hidden = false;
     status.textContent = t("modelsLoaded", ids.length);
-    modelInput.focus();
-    modelInput.select();
-    showModels();
+    // Respect edits made while the catalog was in flight. Only Save persists the choice.
+    if (modelInput.value !== c.model) return;
+    if (preferred) choose(preferred);
+    else {
+      modelInput.focus();
+      modelInput.select();
+      showModels();
+    }
   } catch (e) {
-    if (version === revision)
-      status.textContent =
-        explain(e, draft.ui) +
-        " " +
-        t("manualModel");
+    if (version === revision) status.textContent = explain(e, draft.ui) + " " + t("manualModel");
   } finally {
     if (version === revision) loadButton.disabled = false;
   }
 };
 async function submit(test: boolean) {
+  if (submitting) return;
   const c = { ...draft };
-  const button = el<HTMLButtonElement>(test ? "#test" : "#save");
-  button.disabled = true;
+  submitting = true;
+  validateModel();
   try {
+    requireModel(c);
     if (test) check(c);
     const origins = new Set<string>();
-    if (test || c.provider === "custom" || c.key)
+    if (!c.local && (test || c.provider === "custom" || c.provider === "qwen" || c.key))
       origins.add(endpoint(c).origin + "/*");
-    if (!test && c.speech === "openai") {
-      if (!(c.provider === "openai" ? c.key : c.speechKey).trim())
-        throw Error("speechKey");
+    if (!test && !c.local && c.speech === "openai") {
+      if (!(c.provider === "openai" ? c.key : c.speechKey).trim()) throw Error("speechKey");
       origins.add("https://api.openai.com/*");
     }
     if (origins.size) {
-      if (!(await chrome.permissions.request({ origins: [...origins] })))
-        throw Error("permission");
+      if (!(await chrome.permissions.request({ origins: [...origins] }))) throw Error("permission");
     }
     if (test) {
       el("#status").textContent = t("translating");
-      el("#status").textContent = (
-        await rpc<Result>("test", { config: c })
-      ).translation;
+      el("#status").textContent = (await rpc<Result>("test", { config: c })).translation;
     } else {
       await rpc("save", { config: c });
-      saved = c;
+      saved = { ...c, target: saved.target };
       el("#status").textContent = t("settingsSaved");
     }
   } catch (e) {
     el("#status").textContent = explain(e, draft.ui);
   } finally {
-    button.disabled = false;
+    submitting = false;
+    validateModel();
   }
 }
 el<HTMLFormElement>("form").onsubmit = (e) => {
@@ -292,36 +377,77 @@ function node(tag: string, txt: string) {
   n.textContent = txt;
   return n;
 }
-const reader = createReader(() => saved.speech, () => t("stopReading"));
+const reader = createReader(() => saved, t);
+window.addEventListener("pagehide", reader.stop);
+field("search").oninput = () =>
+  void showBook().catch((e) => (el("#bookStatus").textContent = explain(e, draft.ui)));
+let bookRevision = 0;
 async function showBook() {
-  const rows = await rpc<Example[]>("book"),
+  reader.stop();
+  const revision = ++bookRevision;
+  const query = field("search").value.trim().toLocaleLowerCase();
+  const rows = (await rpc<Example[]>("book")).filter(
+      (e) =>
+        !query ||
+        [e.term, e.meaning, e.source, e.translation].some((s) =>
+          s.toLocaleLowerCase().includes(query),
+        ),
+    ),
     list = el("#list");
+  if (revision !== bookRevision) return;
   list.replaceChildren();
   if (!rows.length) {
-    list.append(
-      node(
-        "p",
-        t("emptyBook"),
-      ),
-    );
+    list.append(node("p", query ? t("noMatch") : t("emptyBook")));
     return;
   }
   const groups = new Map<string, HTMLElement>();
   for (const row of rows.reverse()) {
-    const k = row.term.toLowerCase();
+    const k = wordKey(row.term);
     let card = groups.get(k);
     if (!card) {
       card = node("article", "");
       groups.set(k, card);
-      card.append(node("h2", row.term));
+      const del = document.createElement("button");
+      del.textContent = t("remove");
+      del.onclick = async () => {
+        if (!confirm(t("confirmRemove", row.term))) return;
+        try {
+          await rpc("removeWord", { term: row.term });
+          await showBook();
+        } catch (e) {
+          el("#bookStatus").textContent = explain(e, draft.ui);
+        }
+      };
+      const heading = node("div", "");
+      heading.className = "word-heading";
+      heading.append(node("h2", row.term), del);
+      card.append(heading);
       list.append(card);
     }
-    const pronounce = (text: string) => reader.button(text, row.sourceLanguage ?? "", t("pronounce") + text,
-      e => { el("#bookStatus").textContent = explain(e, draft.ui); });
+    const pronounce = (text: string) =>
+      reader.button(text, row.sourceLanguage ?? "", t("pronounce") + text, (e) => {
+        el("#bookStatus").textContent = explain(e, draft.ui);
+      });
     const meaning = node("p", row.meaning);
-    if (row.ipa) meaning.prepend(row.ipa, " ", pronounce(row.term), " · ");
+    meaning.prepend(row.ipa ? row.ipa + " " : "", pronounce(row.term), " · ");
     const quote = node("blockquote", "");
     quote.append(node("p", row.source), node("p", row.translation));
+    quote.append(pronounce(row.source));
+    const mark = document.createElement("button");
+    mark.textContent = t(row.mastered ? "review" : "master");
+    mark.onclick = async () => {
+      try {
+        await rpc("master", {
+          term: row.term,
+          language: row.sourceLanguage,
+          mastered: !row.mastered,
+        });
+        await showBook();
+      } catch (e) {
+        el("#bookStatus").textContent = explain(e, draft.ui);
+      }
+    };
+    quote.append(mark);
     card.append(meaning, quote);
     if (row.senses) card.append(renderSenses(row.senses, pronounce));
   }
@@ -369,6 +495,13 @@ window.onhashchange = () => {
   render();
 };
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.defaultTarget) {
+    const target = changes.defaultTarget.newValue;
+    if (typeof target === "string" && Object.hasOwn(languages, target)) {
+      draft.target = saved.target = target as Target;
+      field("target").value = target;
+    }
+  }
   if (area === "local" && changes.entries && location.hash === "#book") void showBook();
 });
 rpc<{ config: Config }>("settings")

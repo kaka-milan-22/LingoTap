@@ -52,6 +52,14 @@ header {
   font-weight: 650;
   letter-spacing: -0.035em;
 }
+#version {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
 .mark {
   display: block;
   flex: none;
@@ -177,6 +185,13 @@ article {
   margin: 14px 0;
   overflow-wrap: anywhere;
 }
+.word-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 h2 {
   margin: 0;
   color: var(--accent);
@@ -268,4 +283,54 @@ blockquote p:last-child {
   color: var(--accent);
 }
 
-#privacyPolicy { color: inherit; }
+#privacyPolicy {
+  color: inherit;
+}
+html:lang(th) body {
+  font-family: system-ui, "Thonburi", "Noto Sans Thai", sans-serif;
+  line-height: 1.6;
+}
+html:lang(th) h1 {
+  line-height: 1.35;
+}
+#engineNote {
+  line-height: 1.65;
+  color: var(--accent);
+}
+#cloud {
+  border-top: 1px solid var(--line);
+}
+#show {
+  flex: none;
+  white-space: nowrap;
+}
+#geminiTerms {
+  display: block;
+  margin-top: 10px;
+}
+#geminiTerms a {
+  color: var(--accent);
+}
+#getKey {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+#getKey[hidden] {
+  display: none;
+}
+.stream {
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+}
+#stream {
+  width: auto;
+  accent-color: var(--accent);
+}
+#search {
+  margin-bottom: 14px;
+}
+blockquote button {
+  margin-inline-end: 8px;
+}

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "LingoTap Local API capability probe",
+  "version": "1.0",
+  "permissions": ["offscreen"],
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [{
+    "matches": ["https://lingotap.test/*", "https://frame.test/*"],
+    "js": ["probe.js"], "all_frames": true
+  }]
+}

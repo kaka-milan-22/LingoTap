@@ -8,3 +8,4 @@
 .read[data-playback] {
   background: color-mix(in srgb, var(--accent) 20%, var(--bg));
 }
+.pause { font-size: 12px; padding: 4px 7px; margin-inline: 4px; }

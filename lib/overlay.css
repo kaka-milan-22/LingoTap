@@ -150,3 +150,9 @@ button:focus-visible {
 
 .result a { color: inherit; }
 .split button:first-child { overflow-wrap: anywhere; }
+.box:lang(th) {
+  font-family: system-ui, "Thonburi", "Noto Sans Thai", sans-serif;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.result [role=status] {color:var(--muted);margin-bottom:8px}

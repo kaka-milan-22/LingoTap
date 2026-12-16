@@ -10,7 +10,7 @@
     <header>
       <div class="brand">
         <img class="mark" src="/icon/128.png" width="32" height="32" alt="" />
-        LingoTap
+        LingoTap <small id="version"></small>
       </div>
       <nav><a href="#book" id="nb"></a><a href="#settings" id="ns"></a></nav>
     </header>
@@ -38,6 +38,12 @@
             <div class="grid">
               <label
                 ><span></span
+                ><select id="engine"></select
+              ></label>
+              <small id="engineNote" class="wide"></small>
+            </div>
+            <div class="grid" id="cloud">
+              <label><span></span
                 ><select id="provider"></select
               ></label>
               <div class="model-field">
@@ -49,6 +55,7 @@
                     aria-autocomplete="list"
                     aria-expanded="false"
                     aria-controls="modelList"
+                    aria-describedby="modelHint"
                     autocomplete="off"
                     spellcheck="false"
                   />
@@ -61,6 +68,7 @@
                   ></div>
                 </div>
               </div>
+              <small id="modelHint" class="wide" hidden></small>
               <label class="wide" id="baseRow"
                 ><span></span
                 ><input
@@ -81,9 +89,14 @@
                   ></button></span
               ></label>
               <div class="wide">
+                <a id="getKey" target="_blank" rel="noopener noreferrer"></a>
                 <small id="dataNotice"></small>
+                <small id="geminiTerms" hidden>
+                  <span id="geminiNotice"></span>
+                  <a target="_blank" rel="noopener noreferrer" href="https://ai.google.dev/gemini-api/terms">Google Gemini ↗</a>
+                </small>
                 <div>
-                  <a id="privacyPolicy" target="_blank" rel="noopener noreferrer"></a>
+                  <label class="stream"><input type="checkbox" id="stream" /><span></span></label>
                 </div>
               </div>
               <div class="wide">
@@ -91,11 +104,14 @@
                 ><output role="status" id="loadStatus"></output>
               </div>
             </div>
+            <a id="privacyPolicy" target="_blank" rel="noopener noreferrer"></a>
           </fieldset>
           <fieldset>
             <legend></legend>
             <div class="grid">
-              <label
+              <label><span></span><select id="rate"></select></label>
+              <label id="voiceRow"><span></span><select id="voice"></select></label>
+              <label id="speechRow"
                 ><span></span
                 ><select id="speech"></select
               ></label>
@@ -119,6 +135,7 @@
       </section>
       <section id="book" hidden>
         <h1></h1>
+        <input type="search" id="search" />
         <div class="actions">
           <button id="export"></button><button id="import"></button
           ><input

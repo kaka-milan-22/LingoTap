@@ -2,13 +2,13 @@
 const characterVoice = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)(?:$|\s*\()/i;
 const standardVoice = /^(Samantha|Daniel|Karen|Tingting|Meijia|Sinji|Kyoko|Yuna|Thomas|Amélie|Paulina|Mónica|Alice)(?:$|\s*\()/i;
 
-export function selectVoice(voices: SpeechSynthesisVoice[], language: string) {
+export function selectVoice(voices: SpeechSynthesisVoice[], language: string, preferred?: string) {
   const target = new Intl.Locale(language);
   const region = target.maximize().region;
   let best: SpeechSynthesisVoice | null = null;
   let bestScore = -Infinity;
   for (const voice of voices) {
-    if (voice.localService !== true || characterVoice.test(voice.name)) continue;
+    if (voice.localService !== true) continue;
     let locale: Intl.Locale;
     try {
       locale = new Intl.Locale(voice.lang.replace(/_/g, "-"));
@@ -16,6 +16,8 @@ export function selectVoice(voices: SpeechSynthesisVoice[], language: string) {
       continue;
     }
     if (locale.language !== target.language) continue;
+    if (preferred && preferred === voice.voiceURI) return voice;
+    if (characterVoice.test(voice.name)) continue;
     const candidateRegion = locale.maximize().region;
     // Preserve an explicit regional accent. Prefer the usual region for bare tags.
     let score = candidateRegion === region ? (target.region || target.script ? 100 : 8) : 0;

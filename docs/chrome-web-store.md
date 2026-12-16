@@ -1,6 +1,6 @@
 # LingoTap · Chrome Web Store submission pack
 
-Release candidate v1.0.7. Browser regression tests use fixture responses. Live provider access and Developer Dashboard approval are separate checks.
+LingoTap v1.1.0. Local tests use Chrome’s built-in models. Cloud tests use fixtures. Live provider access and Developer Dashboard approval are separate checks.
 
 Build the store ZIP from the current `code` branch with `npm ci` and `npm run zip`. The asset attached to GitHub tag `v1.0.7` predates localization.
 
@@ -12,11 +12,17 @@ Translate selected text with AI, listen to pronunciation and save English words 
 
 **Detailed description**
 
-Select a word or passage on a webpage and click Translate. LingoTap explains how the word is used in that sentence, reads it aloud and lets you save the original sentence, translation and examples for review. You can also translate from the right-click menu.
+Learn English as you read in Chrome. Translate on your device, listen with a local voice and save keywords with their sentences.
 
-Choose the interface and translation language separately. Both support English, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, Korean, Spanish, Italian and French. Your vocabulary stays in your Chrome profile and can be exported or restored as JSON.
+New installs use Chrome Local AI on supported desktop Chrome devices. Select a sentence on an HTTPS page and click Translate. Chrome may download language models and ask you to click again. Local mode suggests words and phrases with basic translations. Choose BYOK for explanations in context.
 
-Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gateway or local server. Translation sends selected text to the service you configure. Expanding or saving a word may also send its context. Listen with a matching local voice, or use optional OpenAI speech, which sends the text to OpenAI. Provider fees may apply.
+Local translation is free. Cloud AI (BYOK) uses your own API key and may incur charges. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+LingoTap does not log browsing history. Local translation and keyword discovery run on your device. In BYOK mode, your provider receives the selection. Vocabulary requests can include the source and meaning. LingoTap omits the page URL and title. Listen to the original or a word with an installed local voice. In cloud mode, optional OpenAI speech sends the text to OpenAI.
+
+Choose English, Simplified Chinese, Thai, Japanese, Korean, Spanish, Italian or French for the interface. Translation targets are independent. Export JSON from Vocabulary to keep words, meanings and examples. Import JSON merges by word and source text. Backups exclude keys and settings.
+
+New in 1.1.0 — On-device translation, local keywords, speech controls, eight more BYOK providers and a Thai interface. Upgrades keep your provider and vocabulary.
 
 ## zh_CN · LingoTap – AI 划词翻译与英语生词本
 
@@ -24,23 +30,35 @@ Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gatewa
 
 **Detailed description**
 
-读英文文档时，选中一个词或一段话，点击“翻译”，就能在原网页查看译文和重点词汇在这句话里的意思。也可以用右键菜单翻译。点击喇叭听发音，点 ＋ 把单词、原句、译文和例句一起存进生词本。
+在 Chrome 里边读网页边学英语。在设备上翻译选中文字，听本地语音朗读，把关键词和原句一起收藏。
 
-界面和翻译目标语言可独立设置，均支持简体中文、繁体中文（台湾）、英语、日语、韩语、西班牙语、意大利语和法语。生词本保存在当前 Chrome 个人资料中，支持 JSON 导入和导出。
+在支持的桌面版 Chrome 上，新安装默认使用 Chrome Local AI。打开 HTTPS 网页，选中句子并点击翻译。首次使用时 Chrome 可能需要下载语言模型，按提示再次点击即可。 本地模式提供关键词、短语和基础译义。需要语境分析时可选择 BYOK。
 
-翻译需要自备 OpenAI 或 Anthropic API Key，或连接兼容 OpenAI 的网关或本地服务。选中文字会在请求翻译时发给你配置的服务，展开释义或收藏时也可能发送原文上下文。可使用匹配的本地语音朗读。若启用 OpenAI 朗读，朗读内容会发送至 OpenAI。服务商可能按用量收费。
+本地翻译免费。Cloud AI（BYOK）使用你自己的 API Key，服务商可能按用量收费。 Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
 
-## zh_TW · LingoTap – AI 劃詞翻譯與英文單字本
+LingoTap 不记录浏览历史。本地翻译和关键词提取在设备上完成。使用 BYOK 时，服务商会收到选中文字，查询词义时还可能收到原文和释义。扩展不附加网页 URL 或标题。 使用已安装的本地语音朗读原文和单词。云端模式可选 OpenAI 朗读，待朗读文本会发给 OpenAI。
 
-閱讀英文網頁時，選取文字查看詞義、聆聽發音，並將單字、原句、翻譯和例句一起存入單字本。
+界面支持简体中文、英语、泰语、日语、韩语、西班牙语、意大利语和法语。翻译目标可独立设置。 在生词本导出 JSON 可保留单词、释义和例句。导入时按单词与原文合并，不含密钥或设置。
+
+1.1.0 新增设备端翻译、本地关键词提取、朗读控制、八个 BYOK 服务商和泰语界面。升级保留原有服务商和生词本。
+
+## th · LingoTap – แปลภาษาด้วย AI และจดศัพท์อังกฤษ
+
+เลือกข้อความบนเว็บเพื่อแปลด้วย AI ฟังเสียงอ่าน และบันทึกคำศัพท์ภาษาอังกฤษพร้อมประโยคต้นฉบับและตัวอย่างการใช้
 
 **Detailed description**
 
-閱讀英文網頁時，選取單字或段落，按一下「翻譯」就能查看譯文和單字在句中的意思，也可以使用右鍵選單翻譯。按喇叭聽發音，按 ＋ 將單字、原句、譯文和例句一起存入單字本。
+ฝึกภาษาอังกฤษระหว่างอ่านเว็บใน Chrome เลือกข้อความเพื่อแปลในเครื่อง ฟังเสียงอ่าน และเก็บคำศัพท์พร้อมประโยคต้นฉบับ
 
-介面與翻譯語言可分開設定，均支援繁體中文（台灣）、簡體中文、英文、日文、韓文、西班牙文、義大利文及法文。單字本保存在 Chrome 個人資料中，可匯出或匯入 JSON。
+เมื่อติดตั้งใหม่บน Chrome สำหรับคอมพิวเตอร์ที่รองรับ ระบบจะใช้ Chrome Local AI เป็นค่าเริ่มต้น เลือกประโยคบนหน้า HTTPS แล้วกดแปล ครั้งแรก Chrome อาจดาวน์โหลดโมเดลภาษาและขอให้กดอีกครั้ง โหมดในเครื่องแนะนำคำและวลีพร้อมคำแปลเบื้องต้น หากต้องการคำอธิบายตามบริบทให้เลือก BYOK
 
-請自備 OpenAI 或 Anthropic API 金鑰，或連接相容於 OpenAI 的閘道或本機服務。翻譯時會將選取的文字傳送給指定的服務，展開或儲存單字時也可能傳送上下文。可使用相符的本機語音朗讀。選用 OpenAI 語音時，朗讀內容會傳送至 OpenAI。服務供應商可能收費。
+แปลในเครื่องฟรี ส่วน Cloud AI (BYOK) ใช้ API Key ของคุณเองและอาจมีค่าบริการ Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+LingoTap ไม่บันทึกประวัติการท่องเว็บ การแปลและค้นหาคำสำคัญในโหมดท้องถิ่นทำในเครื่อง เมื่อใช้ BYOK ผู้ให้บริการจะได้รับข้อความที่เลือก การค้นความหมายอาจส่งต้นฉบับและคำแปลด้วย ส่วนขยายไม่แนบ URL หรือชื่อหน้าเว็บ ใช้เสียงที่ติดตั้งในเครื่องเพื่อฟังต้นฉบับหรือคำศัพท์ หากเลือกเสียง OpenAI ในโหมดคลาวด์ ข้อความที่จะอ่านจะถูกส่งไปยัง OpenAI
+
+เลือกภาษาเมนูได้ 8 ภาษา ได้แก่ ไทย อังกฤษ จีนตัวย่อ ญี่ปุ่น เกาหลี สเปน ฝรั่งเศส และอิตาลี ตั้งภาษาปลายทางแยกได้ทั้ง 8 ภาษานี้ กดส่งออก JSON ในสมุดคำศัพท์เพื่อเก็บคำ ความหมาย และตัวอย่าง เมื่อนำเข้าระบบจะรวมรายการตามคำและข้อความต้นฉบับ ไฟล์สำรองไม่รวมคีย์และการตั้งค่า
+
+เวอร์ชัน 1.1.0 เพิ่มการแปลและค้นหาคำสำคัญในเครื่อง ปุ่มควบคุมเสียง ผู้ให้บริการ BYOK อีก 8 ราย และเมนูภาษาไทย เมื่ออัปเดตจะยังคงผู้ให้บริการเดิมและสมุดคำศัพท์ไว้
 
 ## ja · LingoTap – AI 翻訳と英単語帳
 
@@ -48,11 +66,17 @@ Use your own OpenAI or Anthropic API key, or connect an OpenAI-compatible gatewa
 
 **Detailed description**
 
-ウェブページで英単語や文章を選択し、「翻訳」をクリックすると、その文での意味を確認できます。右クリックからも翻訳できます。発音を聞いたり、原文や訳文、例文と一緒に単語を保存したりできます。
+Chrome でウェブを読みながら英語を学習。選んだ文を端末で翻訳し、音声で聞いて、重要語を原文と一緒に保存できます。
 
-表示言語と翻訳先は個別に設定できます。日本語、英語、中国語（簡体字・繁体字）、韓国語、スペイン語、イタリア語、フランス語に対応。単語帳は Chrome プロフィールに保存され、JSON 形式で書き出しと復元ができます。
+対応するパソコン版 Chrome に新規インストールすると Chrome Local AI が選ばれます。HTTPS ページで文を選択して翻訳をクリックします。初回は言語モデルのダウンロード後にもう一度クリックを求められる場合があります。 端末では重要な単語やフレーズと基本訳を表示します。文脈に応じた解説には BYOK を選びます。
 
-OpenAI または Anthropic の API キーを用意するか、OpenAI 互換のゲートウェイやローカルサーバーに接続してください。翻訳時には選択した文章が、単語の詳細表示や保存時には文脈も設定先に送信される場合があります。読み上げには対応するローカル音声を使えます。OpenAI 音声を選ぶと読み上げる文章が OpenAI に送信されます。サービスの利用料が発生する場合があります。
+端末での翻訳は無料です。Cloud AI（BYOK）ではご自身の API キーを使い、料金が発生する場合があります。 Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+閲覧履歴は記録しません。ローカル翻訳と重要語の抽出は端末で行います。BYOK では選択範囲が、語義の取得時には原文や意味も提供元に送られる場合があります。ページの URL やタイトルは添付しません。 端末の音声で原文と単語を読み上げます。クラウドで OpenAI 音声を選ぶと読み上げる文が OpenAI に送信されます。
+
+表示言語は日本語、英語、簡体字中国語、タイ語、韓国語、スペイン語、イタリア語、フランス語です。翻訳先は個別に設定できます。 単語帳を JSON で書き出すと語義と例文も保存できます。読み込み時は単語と原文で統合します。キーと設定は含みません。
+
+1.1.0 で端末翻訳、重要語の抽出、音声操作、8 社の BYOK、タイ語表示を追加。更新時も提供元と単語帳は保持されます。
 
 ## ko · LingoTap – AI 번역과 영어 단어장
 
@@ -60,11 +84,17 @@ OpenAI または Anthropic の API キーを用意するか、OpenAI 互換の�
 
 **Detailed description**
 
-웹페이지에서 영어 단어나 문장을 선택하고 ‘번역’을 누르면 문맥에 맞는 뜻을 확인할 수 있습니다. 마우스 오른쪽 버튼 메뉴에서도 번역할 수 있습니다. 발음을 듣고 원문, 번역, 예문과 함께 단어를 저장해 복습하세요.
+Chrome에서 웹을 읽으며 영어를 배우세요. 기기에서 선택한 문장을 번역하고 발음을 듣고 단어를 원문과 함께 저장하세요.
 
-화면 언어와 번역 언어를 따로 설정하세요. 한국어, 영어, 중국어 간체 및 번체(대만), 일본어, 스페인어, 이탈리아어, 프랑스어를 지원합니다. 단어장은 Chrome 프로필에 저장되며 JSON으로 내보내거나 복원할 수 있습니다.
+지원되는 데스크톱 Chrome에 처음 설치하면 Chrome Local AI가 기본값입니다. HTTPS 페이지에서 문장을 선택하고 번역을 누르세요. 처음에는 Chrome이 언어 모델을 다운로드하고 다시 클릭하도록 요청할 수 있습니다. 로컬 모드에서는 단어와 구문의 기본 번역을 제공합니다. 문맥에 맞는 설명이 필요하면 BYOK를 선택하세요.
 
-개인 OpenAI 또는 Anthropic API 키를 입력하거나 OpenAI 호환 게이트웨이 또는 로컬 서버에 연결하세요. 번역 시 선택한 글을 설정한 서비스로 전송하며, 단어를 펼치거나 저장할 때 문맥도 전송할 수 있습니다. 해당 언어의 로컬 음성을 이용하거나 OpenAI 음성을 선택할 수 있습니다. 후자는 읽을 내용을 OpenAI에 보냅니다. 서비스 이용료가 발생할 수 있습니다.
+기기 내 번역은 무료입니다. Cloud AI(BYOK)는 본인의 API 키를 사용하며 요금이 부과될 수 있습니다. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+방문 기록은 저장하지 않습니다. 로컬 번역과 키워드 추출은 기기에서 실행됩니다. BYOK에서는 선택한 텍스트가 제공업체로 전송되며 뜻을 조회할 때 원문과 의미도 전송될 수 있습니다. 페이지 URL과 제목은 첨부하지 않습니다. 설치된 로컬 음성으로 원문과 단어를 읽습니다. 클라우드에서 OpenAI 음성을 선택하면 읽을 텍스트가 OpenAI로 전송됩니다.
+
+화면 언어는 한국어, 영어, 중국어 간체, 태국어, 일본어, 스페인어, 이탈리아어, 프랑스어를 지원합니다. 번역 언어는 별도로 설정할 수 있습니다. 단어장에서 JSON을 내보내면 단어와 뜻, 예문을 보관할 수 있습니다. 가져올 때는 단어와 원문을 기준으로 병합하며 키와 설정은 제외합니다.
+
+1.1.0에서 기기 내 번역, 키워드 추출, 음성 제어, BYOK 제공업체 8곳과 태국어 UI가 추가되었습니다. 업데이트 후에도 제공업체와 단어장이 유지됩니다.
 
 ## es · LingoTap – Traductor con IA y vocabulario de inglés
 
@@ -72,11 +102,17 @@ Traduce el texto seleccionado, escucha la pronunciación y guarda palabras en in
 
 **Detailed description**
 
-Selecciona una palabra o un párrafo y pulsa «Traducir» para ver su significado en contexto sin salir de la página. También puedes usar el menú contextual. Escucha la pronunciación y guarda la palabra con la frase original, su traducción y ejemplos para repasarla.
+Aprende inglés mientras lees en Chrome. Traduce en tu dispositivo, escucha la pronunciación y guarda palabras con su frase original.
 
-Elige por separado el idioma de la interfaz y el de destino. Hay ocho opciones: español, inglés, chino simplificado, chino tradicional (Taiwán), japonés, coreano, italiano y francés. El vocabulario se guarda en tu perfil de Chrome y se puede exportar o restaurar en JSON.
+En equipos compatibles, Chrome Local AI viene activado al instalar la extensión. Selecciona una frase en una página HTTPS y pulsa Traducir. Chrome puede descargar modelos y pedirte otro clic la primera vez. El modo local propone palabras y expresiones con traducciones básicas. Elige BYOK para obtener explicaciones en contexto.
 
-Usa tu propia clave de API de OpenAI o Anthropic, o conecta una pasarela o servidor local compatible con OpenAI. Al traducir, se envía la selección al servicio configurado. Al ampliar o guardar una palabra también se puede enviar el contexto. Usa una voz local compatible o la voz opcional de OpenAI, que envía el texto a OpenAI. El proveedor puede cobrar por el uso.
+La traducción local es gratuita. Cloud AI (BYOK) usa tu propia clave de API y puede generar cargos. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+No guardamos el historial. La traducción local y la detección de palabras clave se ejecutan en tu dispositivo. Con BYOK, el proveedor recibe la selección y puede recibir el original y la definición al consultar palabras. No adjuntamos la URL ni el título. Una voz instalada lee el original o una palabra. Si activas la voz de OpenAI en la nube, el texto se envía a OpenAI.
+
+La interfaz está disponible en español, inglés, chino simplificado, tailandés, japonés, coreano, italiano y francés. El idioma de destino se elige por separado. Exporta el vocabulario a JSON para conservar significados y ejemplos. La importación combina las entradas por palabra y texto original, sin claves ni ajustes.
+
+La versión 1.1.0 añade traducción y palabras clave en el dispositivo, controles de voz, ocho proveedores BYOK y una interfaz en tailandés. Conserva tu proveedor y vocabulario al actualizar.
 
 ## it · LingoTap – Traduttore IA e vocabolario inglese
 
@@ -84,11 +120,17 @@ Traduci il testo selezionato, ascolta la pronuncia e salva le parole inglesi con
 
 **Detailed description**
 
-Seleziona una parola o un brano e fai clic su «Traduci» per scoprire il significato nel contesto della frase. Puoi anche usare il menu contestuale. Ascolta la pronuncia e salva la parola con la frase originale, la traduzione e gli esempi per il ripasso.
+Impara l’inglese leggendo in Chrome. Traduci sul dispositivo, ascolta la pronuncia e salva le parole con la frase originale.
 
-Scegli separatamente la lingua dell’interfaccia e quella di destinazione tra italiano, inglese, cinese semplificato, cinese tradizionale (Taiwan), giapponese, coreano, spagnolo e francese. Il vocabolario rimane nel profilo Chrome e si può esportare o ripristinare in formato JSON.
+Sui computer compatibili, le nuove installazioni usano Chrome Local AI. Seleziona una frase in una pagina HTTPS e premi Traduci. Al primo uso Chrome può scaricare i modelli e chiedere un altro clic. In locale trovi parole ed espressioni con una traduzione di base. Per spiegazioni contestuali scegli BYOK.
 
-Usa la tua chiave API OpenAI o Anthropic oppure collega un gateway o un server locale compatibile con OpenAI. La traduzione invia il testo selezionato al servizio configurato. Aprire o salvare una parola può inviare anche il contesto. Puoi usare una voce locale compatibile o la voce facoltativa di OpenAI, che invia il testo a OpenAI. Il servizio può essere a pagamento.
+La traduzione locale è gratuita. Cloud AI (BYOK) usa la tua chiave API e può comportare costi. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+La cronologia non viene registrata. La traduzione locale e la ricerca di parole chiave avvengono sul dispositivo. Con BYOK il fornitore riceve la selezione e può ricevere testo e significato per le voci di vocabolario. URL e titolo della pagina non vengono allegati. Una voce locale installata legge il testo originale o una parola. Se attivi la voce OpenAI in modalità cloud, il testo viene inviato a OpenAI.
+
+Per l’interfaccia scegli italiano, inglese, cinese semplificato, thailandese, giapponese, coreano, spagnolo o francese. La lingua di destinazione si imposta separatamente. Esporta il vocabolario in JSON per conservare significati ed esempi. L’importazione unisce le voci per parola e testo originale, senza chiavi né impostazioni.
+
+La versione 1.1.0 aggiunge traduzione e parole chiave locali, controlli vocali, otto fornitori BYOK e interfaccia in thailandese. L’aggiornamento mantiene fornitore e vocabolario.
 
 ## fr · LingoTap – Traduction IA et vocabulaire anglais
 
@@ -96,11 +138,17 @@ Traduisez une sélection, écoutez la prononciation et enregistrez les mots angl
 
 **Detailed description**
 
-Sélectionnez un mot ou un passage et cliquez sur « Traduire » pour en comprendre le sens dans la phrase. La traduction est aussi accessible par clic droit. Écoutez la prononciation et enregistrez le mot avec sa phrase d’origine, sa traduction et des exemples pour le réviser.
+Apprenez l’anglais en lisant dans Chrome. Traduisez sur votre appareil, écoutez les mots et enregistrez-les avec leur phrase d’origine.
 
-Choisissez séparément la langue de l’interface et la langue cible parmi le français, l’anglais, le chinois simplifié, le chinois traditionnel (Taïwan), le japonais, le coréen, l’espagnol et l’italien. Votre vocabulaire reste dans votre profil Chrome et peut être exporté ou restauré au format JSON.
+Sur ordinateur compatible, Chrome Local AI est activé à la première installation. Sélectionnez une phrase sur une page HTTPS et cliquez sur Traduire. Chrome peut télécharger les modèles et demander un second clic. Le mode local propose des mots et expressions avec une traduction simple. Choisissez BYOK pour les explications en contexte.
 
-Utilisez votre clé API OpenAI ou Anthropic, ou connectez une passerelle ou un serveur local compatible avec OpenAI. La traduction transmet la sélection au service configuré. Afficher ou enregistrer un mot peut également transmettre son contexte. Utilisez une voix locale compatible ou la voix facultative d’OpenAI, qui envoie le texte à OpenAI. Des frais peuvent s’appliquer.
+La traduction locale est gratuite. Cloud AI (BYOK) utilise votre propre clé API et peut entraîner des frais. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).
+
+L’historique de navigation n’est pas enregistré. La traduction locale et le repérage des mots se font sur l’appareil. En mode BYOK, le fournisseur reçoit la sélection et peut recevoir le texte source et le sens pour le vocabulaire. L’URL et le titre ne sont pas joints. Une voix locale installée lit le texte original ou un mot. En mode cloud, si vous activez la voix OpenAI, le texte à lire est transmis à OpenAI.
+
+L’interface est disponible en français, anglais, chinois simplifié, thaï, japonais, coréen, espagnol et italien. La langue cible se règle séparément. Exportez le vocabulaire en JSON pour conserver les sens et les exemples. L’importation fusionne les entrées par mot et texte source, sans clés ni réglages.
+
+La version 1.1.0 ajoute la traduction et les mots clés sur l’appareil, des commandes vocales, huit fournisseurs BYOK et une interface en thaï. La mise à jour conserve votre fournisseur et votre vocabulaire.
 
 ## Privacy practices · English
 
@@ -148,8 +196,9 @@ Certify the Dashboard data-use statements only after validating the distributed 
 | Action | Destination and payload |
 |---|---|
 | Select text | Inline script reads the active selection and its position. It requests non-secret UI preferences from the service worker. Selection alone does not invoke the provider. |
-| Translate or choose the context-menu action | Background worker sends selected text, model and a prompt that includes the target language to OpenAI, Anthropic or the configured OpenAI-compatible host. OpenAI uses Chat Completions with a conditional Responses fallback. Only the fallback explicitly sets store:false, which is not a guarantee of zero retention. |
-| Expand meanings or save a word | Vocabulary details can send original text, selected term and contextual meaning to the model. Saving may first request those details. The word, contextual source, translation and generated details are stored locally. |
+| Chrome Local AI | Chrome downloads required components. Detection, translation and keyword selection run on device. No cloud fallback. |
+| BYOK translation | Background worker sends selected text, model and a prompt that includes the target language to OpenAI, Anthropic, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub) or the configured OpenAI-compatible host. Gemini uses native generateContent or streamGenerateContent. OpenAI uses Chat Completions with a conditional Responses fallback. Only the fallback explicitly sets store:false, which is not a guarantee of zero retention. |
+| BYOK meanings or save a word | Vocabulary details can send original text, selected term and contextual meaning to the model. Saving may first request those details. The word, contextual source, translation and generated details are stored locally. |
 | Load Models / Test | Load Models sends an authenticated model catalog request and no page text. Test sends the fixed sentence “The network connection is stable.” Save requests host access and writes settings without calling the provider. |
 | System voice | The extension selects a matching localService voice. When none is available it stops playback and prompts the user to install a local voice. |
 | OpenAI voice | Sends words, original passages or examples chosen for playback, including text in the vocabulary book, to https://api.openai.com/v1/audio/speech. Uses the OpenAI translation key when selected, otherwise a separate OpenAI speech key. Returns MP3 for playback. No microphone capture or persistent audio storage was found. |
@@ -157,9 +206,11 @@ Certify the Dashboard data-use statements only after validating the distributed 
 
 ## Submission assets and reviewer instructions
 
-Store icon (128 × 128) and inline translation screenshot (1280 × 800, opaque PNG): [icon](../public/icon/128.png) · [screenshot](store/inline-translation.png). The screenshot uses the bundled translation overlay with sample text and a fixture response.
+[Store icon](../public/icon/128.png) · [Screenshots by locale](store/screenshots/) · 1280 × 800 PNG. The article is synthetic. The installed ZIP generated the translations and vocabulary with Chrome Local AI. Cloud settings show an empty key.
 
-Open Settings, select a provider authorized to process the sample text, enter a model ID and any required API key, grant host access, and save. Select a sentence on an HTTP or HTTPS page, click Translate, expand a word, and save it. Open Vocabulary from the toolbar to inspect the saved example. System voice needs an installed local voice for the source language. Supply working reviewer access through the private Dashboard channel if required.
+Promotional assets include the [small promo tile](store/lingotap-small-promo.png) (440 × 280) and the [marquee promo tile](store/lingotap-marquee-promo.png) (1400 × 560). The local candidate archive is `.output/lingotap-1.1.0-chrome.zip`.
+
+On a compatible Chrome desktop, select an English sentence on HTTPS and click Translate. Allow model downloads, save a keyword and open Vocabulary. For optional cloud features, open Settings, select Cloud AI, choose a provider authorized to process the sample text, enter a model ID and any required API key, grant host access, and save. Select a sentence on an HTTP or HTTPS page, click Translate, expand a word, and save it. Open Vocabulary from the toolbar to inspect the saved example. System voice needs an installed local voice for the source language. Supply working reviewer access through the private Dashboard channel if required.
 
 ## Open distribution questions
 

@@ -1,7 +1,15 @@
+import { chunks } from "./local";
+import type { Message } from "./i18n";
 import { rpc, type Prefs } from "./common";
 import { selectVoice } from "./voice";
 
-export function createReader(mode: () => Prefs["speech"], stopLabel: () => string) {
+export function createReader(
+  preferences: () => Pick<Prefs, "speech" | "rate" | "voice" | "local">,
+  t: (key: Message) => string,
+) {
+  let current = 0;
+  let pause: HTMLButtonElement | undefined;
+  let paused = false;
   let utter: SpeechSynthesisUtterance | undefined;
   let cloudAudio: AudioContext | undefined;
   let activeButton: HTMLButtonElement | undefined;
@@ -12,6 +20,8 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
     if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
   }
   function clearIndicator() {
+    pause?.remove();
+    pause = undefined;
     if (!activeButton) return;
     activeButton.title = activeButton.dataset.readLabel!;
     activeButton.setAttribute("aria-label", activeButton.title);
@@ -20,6 +30,9 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
     activeButton = undefined;
   }
   function stop() {
+    current++;
+    if (paused && utter) window.speechSynthesis?.resume();
+    paused = false;
     clearIndicator();
     stopCloudAudio();
     if (utter) {
@@ -27,7 +40,12 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
       window.speechSynthesis?.cancel();
     }
   }
-  function readButton(text: string, language: string, label: string, onError: (err: unknown) => void) {
+  function readButton(
+    text: string,
+    language: string,
+    label: string,
+    onError: (err: unknown) => void,
+  ) {
     const read = document.createElement("button");
     read.type = "button";
     read.onclick = async (event) => {
@@ -35,17 +53,37 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
       const toggleOff = activeButton === read;
       stop();
       if (toggleOff) return;
+      const ticket = current;
       activeButton = read;
-      read.title = stopLabel();
+      read.title = t("stopReading");
       read.setAttribute("aria-label", read.title);
       read.dataset.playback = "loading";
       read.setAttribute("aria-busy", "true");
       function playing() {
+        if (pause) return;
+        pause = document.createElement("button");
+        pause.type = "button";
+        pause.className = "pause";
+        pause.textContent = t("pause");
+        pause.onclick = async (e) => {
+          if (!e.isTrusted || ticket !== current || !pause) return;
+          if (cloudAudio) {
+            if (paused) await cloudAudio.resume();
+            else await cloudAudio.suspend();
+          } else if (utter) {
+            if (paused) window.speechSynthesis.resume();
+            else window.speechSynthesis.pause();
+          }
+          if (ticket !== current || !pause) return;
+          paused = !paused;
+          pause.textContent = t(paused ? "resume" : "pause");
+        };
+        read.after(pause);
         read.dataset.playback = "playing";
         read.removeAttribute("aria-busy");
       }
       try {
-        if (mode() === "openai") {
+        if (!preferences().local && preferences().speech === "openai") {
           const audio = new AudioContext();
           cloudAudio = audio;
           try {
@@ -59,6 +97,7 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
             if (cloudAudio !== audio) return;
             const player = audio.createBufferSource();
             player.buffer = buffer;
+            player.playbackRate.value = preferences().rate ?? 1;
             player.connect(audio.destination);
             player.onended = () => {
               if (cloudAudio === audio) stop();
@@ -70,41 +109,73 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
               stop();
               onError(e);
             }
-
           }
           return;
         }
         const speech = window.speechSynthesis;
-        const voice = selectVoice(speech.getVoices(), language || navigator.language);
+        if (!speech || speech.speaking || speech.pending || speech.paused)
+          throw Error("voice");
+        const lang = language || navigator.language;
+        const match = () =>
+          selectVoice(speech.getVoices(), lang, preferences().voice);
+        if (!match()) {
+          await new Promise<void>((resolve) => {
+            const finish = () => {
+              clearTimeout(timer);
+              speech.removeEventListener("voiceschanged", changed);
+              resolve();
+            };
+            const changed = () => {
+              if (match()) finish();
+            };
+            const timer = setTimeout(finish, 1200);
+            speech.addEventListener("voiceschanged", changed);
+          });
+        }
+        if (ticket !== current) return;
+        const voice = match();
         if (!voice) {
           stop();
           onError("localVoice");
           return;
         }
-        const u = new SpeechSynthesisUtterance(text);
-        speech.cancel();
-        utter = u;
-        u.lang = voice.lang;
-        u.voice = voice;
-        u.onstart = () => {
-          if (utter === u) playing();
-        };
-        u.onend = () => {
-          if (utter === u) {
-            utter = undefined;
+        const parts = chunks(text, 200, lang).filter((s) => s.trim());
+        let index = 0;
+        function next() {
+          if (ticket !== current) return;
+          if (index === parts.length) {
             clearIndicator();
+            return;
           }
-        };
-        u.onerror = (e) => {
-          if (utter === u) {
+          const u = new SpeechSynthesisUtterance(parts[index++]);
+          utter = u;
+          u.lang = voice!.lang;
+          u.voice = voice!;
+          u.rate = preferences().rate ?? 1;
+          u.onstart = () => {
+            if (utter === u) playing();
+          };
+          u.onend = () => {
+            if (utter !== u) return;
+            utter = undefined;
+            next();
+          };
+          u.onerror = (e) => {
+            if (utter !== u) return;
             utter = undefined;
             clearIndicator();
-            if (!["canceled", "interrupted"].includes(e.error)) {
+            if (!["canceled", "interrupted"].includes(e.error))
               onError("voice");
-            }
+          };
+          try {
+            speech.speak(u);
+          } catch {
+            utter = undefined;
+            clearIndicator();
+            onError("voice");
           }
-        };
-        speech.speak(u);
+        }
+        next();
       } catch {
         stop();
         onError("voice");
@@ -125,7 +196,11 @@ export function createReader(mode: () => Prefs["speech"], stopLabel: () => strin
     speaker.setAttribute("stroke-width", "1.8");
     speaker.setAttribute("stroke-linecap", "round");
     speaker.setAttribute("stroke-linejoin", "round");
-    for (const d of ["M3 10q0-1 1-1h2l4.5-4q1.5-1 1.5 1v12q0 2-1.5 1L6 15H4q-1 0-1-1z", "M16 8a6 6 0 0 1 0 8", "M19 5a10 10 0 0 1 0 14"]) {
+    for (const d of [
+      "M3 10q0-1 1-1h2l4.5-4q1.5-1 1.5 1v12q0 2-1.5 1L6 15H4q-1 0-1-1z",
+      "M16 8a6 6 0 0 1 0 8",
+      "M19 5a10 10 0 0 1 0 14",
+    ]) {
       const path = document.createElementNS(svgNS, "path");
       path.setAttribute("d", d);
       speaker.append(path);

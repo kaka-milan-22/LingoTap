@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { browserUI, tr, uiLocale, uiNames, type UI } from "../lib/i18n";
-import { defaults, explain, parseConfig } from "../lib/common";
+import { defaults, explain, languages, parseConfig } from "../lib/common";
 
 test("map browser locales without breaking saved profiles", () => {
   for (const [locale, expected] of Object.entries({
-    "zh-Hant-HK": "zh-TW", zh_TW: "zh-TW", "zh-CN": "zh", "zh-SG": "zh",
+    "zh-Hant-HK": "zh", zh_TW: "zh", "th-TH": "th", th_TH: "th", "zh-CN": "zh", "zh-SG": "zh",
     "fr-CA": "fr", "es-419": "es", "de-DE": "en",
   })) expect(browserUI(locale)).toBe(expected);
   expect(() => parseConfig({ ...defaults, ui: "constructor" })).toThrow("format");
@@ -17,7 +17,11 @@ test("all eight interfaces match the built Chrome locale metadata", () => {
     default_locale: "en", name: "__MSG_extensionName__", description: "__MSG_extensionDescription__",
   });
   const locales = Object.keys(uiNames) as UI[];
-  expect(locales).toHaveLength(8);
+  const expected = ["en", "es", "fr", "it", "ja", "ko", "th", "zh-CN"];
+  expect(locales.map(uiLocale).sort()).toEqual(expected);
+  expect(Object.keys(languages).sort()).toEqual(expected);
+  expect(readdirSync(".output/chrome-mv3/_locales").sort()).toEqual(expected.map(l => l.replace("-", "_")));
+  expect(() => parseConfig({ ...defaults, target: "zh-TW", ui: "th" })).toThrow("format");
   for (const ui of locales) {
     expect(parseConfig({ ...defaults, ui }).ui).toBe(ui);
     const locale = uiLocale(ui).replace("-", "_");
