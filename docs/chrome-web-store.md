@@ -210,6 +210,10 @@ Certify the Dashboard data-use statements only after validating the distributed 
 
 Promotional assets include the [small promo tile](store/promotional/small.png) (440 × 280) and the [marquee promo tile](store/promotional/marquee.png) (1400 × 560). The local build archive is `.output/lingotap-1.1.0-chrome.zip`.
 
+Open the [offline preview](store/preview.html) from a local checkout. Run `uv run --no-project docs/store/tools/preview.py` from the repository root to validate the artwork and rebuild the preview after editing this listing. The Simplified Chinese listing uses Chrome locale `zh_CN` and screenshot directory `zh`.
+
+Run `node docs/store/tools/capture.mjs` to regenerate the five screenshots per locale and refresh the preview. For one locale, use `node docs/store/tools/capture.mjs .output/lingotap-1.1.0-chrome.zip th`. Capture checks the reviewed ZIP’s SHA-256, uses Chrome Stable to download models in a temporary profile and loads the extension in Playwright Chromium. The English article is translated into the interface language, with Simplified Chinese as the target for English. Promotional tiles are maintained separately.
+
 On a compatible Chrome desktop, select an English sentence on HTTPS and click Translate. Allow model downloads, save a keyword and open Vocabulary. For optional cloud features, open Settings, select Cloud AI, choose a provider authorized to process the sample text, enter a model ID and any required API key, grant host access, and save. Select a sentence on an HTTP or HTTPS page, click Translate, expand a word, and save it. Open Vocabulary from the toolbar to inspect the saved example. System voice needs an installed local voice for the source language. Supply working reviewer access through the private Dashboard channel if required.
 
 ## Open distribution questions

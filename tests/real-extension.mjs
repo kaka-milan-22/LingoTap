@@ -10,7 +10,7 @@ import { prepare } from "./warm-models.mjs";
 const root = await mkdtemp(join(tmpdir(), "lingotap-mv3-"));
 const ext = join(root, "extension"),
   profile = join(root, "profile");
-const archive = ".output/lingotap-1.1.0-chrome.zip";
+const archive = process.env.LINGOTAP_SCREEN_ZIP || ".output/lingotap-1.1.0-chrome.zip";
 const install = async (zip) => {
   await rm(ext, { recursive: true, force: true });
   await mkdir(ext);
@@ -333,8 +333,17 @@ try {
     assert.equal(await page.locator("[data-lingotap-popup]").count(), 1);
     console.log("PASS two installed copies, one popup");
   } else {
-    if (process.argv.includes("--prepare"))
-      await prepare(profile, ["th", "zh-Hans", "ja"]);
+    const screenTargets = {
+      en: "zh-CN", zh: "zh-CN", th: "th", ja: "ja", ko: "ko", es: "es", it: "it", fr: "fr",
+    };
+    const screens = Object.entries(screenTargets).filter(
+      ([ui]) => !process.env.LINGOTAP_SCREEN_UI || process.env.LINGOTAP_SCREEN_UI === ui,
+    );
+    if (process.argv.includes("--prepare")) {
+      const languages = screens.map(([, target]) => target === "zh-CN" ? "zh-Hans" : target);
+      await prepare(profile, process.argv.includes("--screens")
+        ? [...new Set(languages)] : ["th", "zh-Hans", "ja"]);
+    }
     const options = await open(profile);
     const checkVersion = async () => {
       assert.equal(await options.locator("#version").innerText(), "v" + manifest.version);
@@ -384,12 +393,12 @@ try {
       return Math.round(performance.now() - at);
     };
     if (process.argv.includes("--screens")) {
-      for (const ui of ["en", "zh", "th", "ja", "ko", "es", "it", "fr"]) {
-        const path = "docs/store/screenshots/" + ui;
+      for (const [ui, target] of screens) {
+        const path = join(process.env.LINGOTAP_SCREEN_DIR || "docs/store/screenshots", ui);
         await mkdir(path, { recursive: true });
         await options.selectOption("#ui", ui);
         await checkVersion();
-        await choose(ui === "ja" ? "ja" : ui === "zh" ? "zh-CN" : "th");
+        await choose(target);
         await options.click("#save");
         await options.waitForFunction(
           async (ui) => (await chrome.storage.local.get("config")).config?.ui === ui,
@@ -421,6 +430,7 @@ try {
         await options.screenshot({ path: path + "/05-gemini.png" });
         await options.selectOption("#engine", "local");
         await options.evaluate(() => chrome.storage.local.remove("entries"));
+        assert.deepEqual(remote, []);
         console.log("screens", ui);
       }
     } else {

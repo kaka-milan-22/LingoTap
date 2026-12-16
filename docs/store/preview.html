@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LingoTap · Store preview</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../../public/icon/48.png"><title>LingoTap · Store preview</title>
 <style>
 :root{color-scheme:dark;--bg:#16181c;--surface:#20252a;--fg:#e4e4e2;--muted:#b3bfbe;--edge:#394448;--accent:#a8cac4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
@@ -23,258 +23,282 @@ button[aria-pressed=true]{border:2px solid var(--accent);padding:1px!important}a
 <section class="promo"><h2>Promotional images</h2><div class="tiles"><figure><a href="promotional/small.png"><img class="tile" src="promotional/small.png" width="440" height="280" alt="LingoTap. Learn English as you browse."></a><figcaption>Small · 440 × 280</figcaption></figure><figure><a href="promotional/marquee.png"><img class="tile" src="promotional/marquee.png" width="1400" height="560" alt="LingoTap beside an in-page translation"></a><figcaption>Marquee · 1400 × 560</figcaption></figure></div></section></main>
 <script type="application/json" id="listings">{
   "en": {
+    "name": "English",
     "title": "LingoTap – AI Translator & English Vocabulary Builder",
     "summary": "Translate selected text with AI, listen to pronunciation and save English words with their original sentences and examples.",
     "paragraphs": [
-      "Learn English as you browse the articles and technical guides you already read. When a word has several meanings, select its sentence and click Translate. LingoTap shows a contextual translation alongside the passage, so you can see what the word means here and keep your place.",
-      "Build your English vocabulary from phrases you want to use again. Expand a word to compare meanings and examples, then save it with the sentence where you found it. To practice English pronunciation, use text to speech to hear the word on its own or listen to the whole passage.",
-      "Choose your interface and translation target separately from eight languages. Settings, API keys and your vocabulary book are stored in your current Chrome profile. Export your words and examples as JSON to back them up or import them later.",
-      "Bring your own OpenAI or Anthropic API key to use OpenAI models or Claude, or connect an OpenAI-compatible gateway or local LLM service. When you request a translation, the selected text goes to your configured service. Expanding or saving a word may also send its context. System speech uses a matching local voice. Optional OpenAI speech sends the text you play to OpenAI. Third-party API usage may incur charges."
+      "Learn English as you read in Chrome. Translate on your device, listen with a local voice and save keywords with their sentences.",
+      "New installs use Chrome Local AI on supported desktop Chrome devices. Select a sentence on an HTTPS page and click Translate. Chrome may download language models and ask you to click again. Local mode suggests words and phrases with basic translations. Choose BYOK for explanations in context.",
+      "Local translation is free. Cloud AI (BYOK) uses your own API key and may incur charges. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "LingoTap does not log browsing history. Local translation and keyword discovery run on your device. In BYOK mode, your provider receives the selection. Vocabulary requests can include the source and meaning. LingoTap omits the page URL and title. Listen to the original or a word with an installed local voice. In cloud mode, optional OpenAI speech sends the text to OpenAI.",
+      "Choose English, Simplified Chinese, Thai, Japanese, Korean, Spanish, Italian or French for the interface. Translation targets are independent. Export JSON from Vocabulary to keep words, meanings and examples. Import JSON merges by word and source text. Backups exclude keys and settings.",
+      "New in 1.1.0 — On-device translation, local keywords, speech controls, eight more BYOK providers and a Thai interface. Upgrades keep your provider and vocabulary."
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "Translate without leaving the page"
+        "file": "en/01-local.png",
+        "title": "On-device translation"
       },
       {
-        "file": "02-context.png",
-        "title": "Understand words in context"
+        "file": "en/02-settings.png",
+        "title": "Local AI settings"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "Hear the word and the sentence"
+        "file": "en/03-book.png",
+        "title": "Vocabulary"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "Build your own vocabulary book"
+        "file": "en/04-byok.png",
+        "title": "DeepSeek settings"
       },
       {
-        "file": "05-model.png",
-        "title": "Choose your AI model"
+        "file": "en/05-gemini.png",
+        "title": "Gemini settings"
       }
     ]
   },
   "zh_CN": {
+    "name": "简体中文",
     "title": "LingoTap – AI 划词翻译与英语生词本",
     "summary": "阅读英文网页时，划词查看语境中的词义，听发音，把单词、原句、译文和例句一起存进生词本。",
     "paragraphs": [
-      "读英文文档时，buffer 到底该理解成“缓冲区”还是“缓冲物”？选中原句，点击“翻译”，就能在原网页看到译文和重点词的语境释义，接着往下读。",
-      "遇到想记住的表达，展开单词对照不同释义和例句。点喇叭听单词发音，也可以听整段原文；点 ＋ 把词、原句和译文一起收进英语生词本，复习时还能想起它用在哪里。",
-      "界面语言和翻译目标可以分别从八种语言中选择。设置、API Key 和生词本保存在当前 Chrome 个人资料中，可通过 JSON 导出或恢复词条。",
-      "翻译需要自备 OpenAI 或 Anthropic API Key，或连接兼容 OpenAI API 的网关或本地模型服务。请求翻译时，选中的文字会发给你配置的服务；展开释义或收藏时也可能发送原文上下文。系统朗读使用匹配的本地语音。选用 OpenAI 朗读时，朗读文本会发送至 OpenAI。第三方 API 可能按用量收费。"
+      "在 Chrome 里边读网页边学英语。在设备上翻译选中文字，听本地语音朗读，把关键词和原句一起收藏。",
+      "在支持的桌面版 Chrome 上，新安装默认使用 Chrome Local AI。打开 HTTPS 网页，选中句子并点击翻译。首次使用时 Chrome 可能需要下载语言模型，按提示再次点击即可。 本地模式提供关键词、短语和基础译义。需要语境分析时可选择 BYOK。",
+      "本地翻译免费。Cloud AI（BYOK）使用你自己的 API Key，服务商可能按用量收费。 Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "LingoTap 不记录浏览历史。本地翻译和关键词提取在设备上完成。使用 BYOK 时，服务商会收到选中文字，查询词义时还可能收到原文和释义。扩展不附加网页 URL 或标题。 使用已安装的本地语音朗读原文和单词。云端模式可选 OpenAI 朗读，待朗读文本会发给 OpenAI。",
+      "界面支持简体中文、英语、泰语、日语、韩语、西班牙语、意大利语和法语。翻译目标可独立设置。 在生词本导出 JSON 可保留单词、释义和例句。导入时按单词与原文合并，不含密钥或设置。",
+      "1.1.0 新增设备端翻译、本地关键词提取、朗读控制、八个 BYOK 服务商和泰语界面。升级保留原有服务商和生词本。"
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "留在原网页，划词看译文"
+        "file": "zh/01-local.png",
+        "title": "本地划词翻译"
       },
       {
-        "file": "02-context.png",
-        "title": "结合原句，读懂一词多义"
+        "file": "zh/02-settings.png",
+        "title": "本地翻译设置"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "听单词，也听整句"
+        "file": "zh/03-book.png",
+        "title": "生词本"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "把读过的原句存进生词本"
+        "file": "zh/04-byok.png",
+        "title": "DeepSeek 设置"
       },
       {
-        "file": "05-model.png",
-        "title": "自己选择翻译模型"
+        "file": "zh/05-gemini.png",
+        "title": "Gemini 设置"
       }
     ]
   },
-  "zh_TW": {
-    "title": "LingoTap – AI 劃詞翻譯與英文單字本",
-    "summary": "閱讀英文網頁時，選取文字查看詞義、聆聽發音，並將單字、原句、翻譯和例句一起存入單字本。",
+  "th": {
+    "name": "ไทย",
+    "title": "LingoTap – แปลภาษาด้วย AI และจดศัพท์อังกฤษ",
+    "summary": "เลือกข้อความบนเว็บเพื่อแปลด้วย AI ฟังเสียงอ่าน และบันทึกคำศัพท์ภาษาอังกฤษพร้อมประโยคต้นฉบับและตัวอย่างการใช้",
     "paragraphs": [
-      "讀英文文章或技術文件時，同一個字放進不同句子，意思可能就變了。選取原句並按「翻譯」，就能一邊對照原文，一邊看單字在這裡的意思。",
-      "碰到想學的用法，可以展開單字看其他字義和例句。按喇叭聽單字發音，或聽整段英文怎麼念。把單字連同原句和譯文收進單字本，下次複習就有熟悉的情境可參照。",
-      "介面與翻譯目標可分別從八種語言中選擇。設定、API 金鑰和單字本都儲存在目前的 Chrome 個人資料中。單字與例句可匯出成 JSON，也能從備份匯入。",
-      "請自備 OpenAI 或 Anthropic API 金鑰，或連接相容於 OpenAI API 的閘道或本機模型服務。要求翻譯時，選取的文字會傳送至你設定的服務；展開字義或儲存單字時，也可能傳送原句。系統朗讀使用相符的本機語音。若選用 OpenAI 語音，朗讀內容會傳送至 OpenAI。第三方 API 可能按用量計費。"
+      "ฝึกภาษาอังกฤษระหว่างอ่านเว็บใน Chrome เลือกข้อความเพื่อแปลในเครื่อง ฟังเสียงอ่าน และเก็บคำศัพท์พร้อมประโยคต้นฉบับ",
+      "เมื่อติดตั้งใหม่บน Chrome สำหรับคอมพิวเตอร์ที่รองรับ ระบบจะใช้ Chrome Local AI เป็นค่าเริ่มต้น เลือกประโยคบนหน้า HTTPS แล้วกดแปล ครั้งแรก Chrome อาจดาวน์โหลดโมเดลภาษาและขอให้กดอีกครั้ง โหมดในเครื่องแนะนำคำและวลีพร้อมคำแปลเบื้องต้น หากต้องการคำอธิบายตามบริบทให้เลือก BYOK",
+      "แปลในเครื่องฟรี ส่วน Cloud AI (BYOK) ใช้ API Key ของคุณเองและอาจมีค่าบริการ Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "LingoTap ไม่บันทึกประวัติการท่องเว็บ การแปลและค้นหาคำสำคัญในโหมดท้องถิ่นทำในเครื่อง เมื่อใช้ BYOK ผู้ให้บริการจะได้รับข้อความที่เลือก การค้นความหมายอาจส่งต้นฉบับและคำแปลด้วย ส่วนขยายไม่แนบ URL หรือชื่อหน้าเว็บ ใช้เสียงที่ติดตั้งในเครื่องเพื่อฟังต้นฉบับหรือคำศัพท์ หากเลือกเสียง OpenAI ในโหมดคลาวด์ ข้อความที่จะอ่านจะถูกส่งไปยัง OpenAI",
+      "เลือกภาษาเมนูได้ 8 ภาษา ได้แก่ ไทย อังกฤษ จีนตัวย่อ ญี่ปุ่น เกาหลี สเปน ฝรั่งเศส และอิตาลี ตั้งภาษาปลายทางแยกได้ทั้ง 8 ภาษานี้ กดส่งออก JSON ในสมุดคำศัพท์เพื่อเก็บคำ ความหมาย และตัวอย่าง เมื่อนำเข้าระบบจะรวมรายการตามคำและข้อความต้นฉบับ ไฟล์สำรองไม่รวมคีย์และการตั้งค่า",
+      "เวอร์ชัน 1.1.0 เพิ่มการแปลและค้นหาคำสำคัญในเครื่อง ปุ่มควบคุมเสียง ผู้ให้บริการ BYOK อีก 8 ราย และเมนูภาษาไทย เมื่ออัปเดตจะยังคงผู้ให้บริการเดิมและสมุดคำศัพท์ไว้"
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "在原網頁選取文字，立即看翻譯"
+        "file": "th/01-local.png",
+        "title": "แปลบนอุปกรณ์"
       },
       {
-        "file": "02-context.png",
-        "title": "從原句讀懂單字的不同意思"
+        "file": "th/02-settings.png",
+        "title": "ตั้งค่า AI ในเครื่อง"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "聽單字發音，也聽完整例句"
+        "file": "th/03-book.png",
+        "title": "สมุดคำศัพท์"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "把讀過的句子收進單字本"
+        "file": "th/04-byok.png",
+        "title": "ตั้งค่า DeepSeek"
       },
       {
-        "file": "05-model.png",
-        "title": "選擇自己的翻譯模型"
+        "file": "th/05-gemini.png",
+        "title": "ตั้งค่า Gemini"
       }
     ]
   },
   "ja": {
+    "name": "日本語",
     "title": "LingoTap – AI 翻訳と英単語帳",
     "summary": "ウェブページで選択した英文をその場で翻訳。文脈に合った意味や発音を確認し、原文や例文と一緒に英単語を保存できます。",
     "paragraphs": [
-      "英語の記事や技術資料を読んでいて、知っているはずの単語が文にしっくりこない。そんなときは一文を選んで「翻訳」をクリック。ページを開いたまま、訳文とその文脈での語義を確認できます。",
-      "覚えておきたい表現は、単語を開いて別の意味や例文と見比べてみましょう。スピーカーで単語の発音や原文の読み上げを聞き、出会った一文と訳を一緒に単語帳に残せます。",
-      "画面の表示言語と翻訳先は、それぞれ8言語から選べます。設定、API キー、単語帳は使用中の Chrome プロフィールに保存されます。単語と例文は JSON 形式で書き出したり、バックアップから読み込んだりできます。",
-      "OpenAI または Anthropic の API キーをご用意いただくか、OpenAI 互換のゲートウェイやローカルのモデルサーバーに接続してください。翻訳を実行すると選択した文章が設定先に送られます。語義の展開や単語の保存時にも原文が送られる場合があります。読み上げには対応する端末の音声を使えます。OpenAI の音声を選ぶと、読み上げる文章が OpenAI に送られます。外部 API の利用には料金がかかる場合があります。"
+      "Chrome でウェブを読みながら英語を学習。選んだ文を端末で翻訳し、音声で聞いて、重要語を原文と一緒に保存できます。",
+      "対応するパソコン版 Chrome に新規インストールすると Chrome Local AI が選ばれます。HTTPS ページで文を選択して翻訳をクリックします。初回は言語モデルのダウンロード後にもう一度クリックを求められる場合があります。 端末では重要な単語やフレーズと基本訳を表示します。文脈に応じた解説には BYOK を選びます。",
+      "端末での翻訳は無料です。Cloud AI（BYOK）ではご自身の API キーを使い、料金が発生する場合があります。 Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "閲覧履歴は記録しません。ローカル翻訳と重要語の抽出は端末で行います。BYOK では選択範囲が、語義の取得時には原文や意味も提供元に送られる場合があります。ページの URL やタイトルは添付しません。 端末の音声で原文と単語を読み上げます。クラウドで OpenAI 音声を選ぶと読み上げる文が OpenAI に送信されます。",
+      "表示言語は日本語、英語、簡体字中国語、タイ語、韓国語、スペイン語、イタリア語、フランス語です。翻訳先は個別に設定できます。 単語帳を JSON で書き出すと語義と例文も保存できます。読み込み時は単語と原文で統合します。キーと設定は含みません。",
+      "1.1.0 で端末翻訳、重要語の抽出、音声操作、8 社の BYOK、タイ語表示を追加。更新時も提供元と単語帳は保持されます。"
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "ページを開いたまま翻訳"
+        "file": "ja/01-local.png",
+        "title": "デバイス上で翻訳"
       },
       {
-        "file": "02-context.png",
-        "title": "文脈から単語の意味をつかむ"
+        "file": "ja/02-settings.png",
+        "title": "ローカル AI 設定"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "単語も原文も音声で確認"
+        "file": "ja/03-book.png",
+        "title": "単語帳"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "読んだ英文を自分の単語帳へ"
+        "file": "ja/04-byok.png",
+        "title": "DeepSeek の設定"
       },
       {
-        "file": "05-model.png",
-        "title": "翻訳モデルを自分で選ぶ"
+        "file": "ja/05-gemini.png",
+        "title": "Gemini の設定"
       }
     ]
   },
   "ko": {
+    "name": "한국어",
     "title": "LingoTap – AI 번역과 영어 단어장",
     "summary": "웹페이지에서 영어 문장을 선택해 번역하고 문맥에 맞는 뜻과 발음을 확인하세요. 원문과 예문을 단어장에 함께 저장할 수 있습니다.",
     "paragraphs": [
-      "영문 기술 문서를 읽다가 아는 단어가 낯선 뜻으로 쓰였나요? 문장을 선택하고 ‘번역’을 누르면 읽던 자리에서 번역문과 해당 문맥에 맞는 단어 뜻을 함께 확인할 수 있습니다.",
-      "다시 쓰고 싶은 표현은 단어를 펼쳐 다른 뜻과 예문을 비교해 보세요. 스피커를 눌러 단어 발음을 듣거나 원문 전체를 들을 수 있습니다. 원문과 번역을 단어장에 함께 저장하면 나중에도 어떤 상황에서 만난 표현인지 떠올릴 수 있습니다.",
-      "화면 언어와 번역할 언어는 각각 8개 언어 중에서 선택합니다. 설정과 API 키, 단어장은 현재 Chrome 프로필에 저장됩니다. 단어와 예문을 JSON 파일로 내보내거나 다시 가져올 수 있습니다.",
-      "본인의 OpenAI 또는 Anthropic API 키를 입력하거나 OpenAI API와 호환되는 게이트웨이 또는 로컬 모델 서버를 연결하세요. 번역을 요청하면 선택한 글이 설정한 서비스로 전송되며, 단어 뜻을 펼치거나 저장할 때도 원문이 전송될 수 있습니다. 시스템 음성은 기기에 설치된 해당 언어의 음성을 사용합니다. OpenAI 음성을 선택하면 읽을 내용이 OpenAI로 전송됩니다. 외부 API 사용에 요금이 부과될 수 있습니다."
+      "Chrome에서 웹을 읽으며 영어를 배우세요. 기기에서 선택한 문장을 번역하고 발음을 듣고 단어를 원문과 함께 저장하세요.",
+      "지원되는 데스크톱 Chrome에 처음 설치하면 Chrome Local AI가 기본값입니다. HTTPS 페이지에서 문장을 선택하고 번역을 누르세요. 처음에는 Chrome이 언어 모델을 다운로드하고 다시 클릭하도록 요청할 수 있습니다. 로컬 모드에서는 단어와 구문의 기본 번역을 제공합니다. 문맥에 맞는 설명이 필요하면 BYOK를 선택하세요.",
+      "기기 내 번역은 무료입니다. Cloud AI(BYOK)는 본인의 API 키를 사용하며 요금이 부과될 수 있습니다. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "방문 기록은 저장하지 않습니다. 로컬 번역과 키워드 추출은 기기에서 실행됩니다. BYOK에서는 선택한 텍스트가 제공업체로 전송되며 뜻을 조회할 때 원문과 의미도 전송될 수 있습니다. 페이지 URL과 제목은 첨부하지 않습니다. 설치된 로컬 음성으로 원문과 단어를 읽습니다. 클라우드에서 OpenAI 음성을 선택하면 읽을 텍스트가 OpenAI로 전송됩니다.",
+      "화면 언어는 한국어, 영어, 중국어 간체, 태국어, 일본어, 스페인어, 이탈리아어, 프랑스어를 지원합니다. 번역 언어는 별도로 설정할 수 있습니다. 단어장에서 JSON을 내보내면 단어와 뜻, 예문을 보관할 수 있습니다. 가져올 때는 단어와 원문을 기준으로 병합하며 키와 설정은 제외합니다.",
+      "1.1.0에서 기기 내 번역, 키워드 추출, 음성 제어, BYOK 제공업체 8곳과 태국어 UI가 추가되었습니다. 업데이트 후에도 제공업체와 단어장이 유지됩니다."
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "페이지를 떠나지 않고 번역"
+        "file": "ko/01-local.png",
+        "title": "기기 내 번역"
       },
       {
-        "file": "02-context.png",
-        "title": "문장 속에서 익히는 단어 뜻"
+        "file": "ko/02-settings.png",
+        "title": "로컬 AI 설정"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "단어 발음부터 문장 낭독까지"
+        "file": "ko/03-book.png",
+        "title": "단어장"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "읽었던 문장으로 만드는 단어장"
+        "file": "ko/04-byok.png",
+        "title": "DeepSeek 설정"
       },
       {
-        "file": "05-model.png",
-        "title": "원하는 번역 모델 선택"
+        "file": "ko/05-gemini.png",
+        "title": "Gemini 설정"
       }
     ]
   },
   "es": {
+    "name": "Español",
     "title": "LingoTap – Traductor con IA y vocabulario de inglés",
     "summary": "Traduce el texto seleccionado, escucha la pronunciación y guarda palabras en inglés con sus frases originales y ejemplos.",
     "paragraphs": [
-      "Lee en inglés sin perder el hilo del artículo. Si una palabra no encaja con el significado que conoces, selecciona la frase y pulsa «Traducir». Verás la traducción en la misma página y podrás comparar el sentido de la palabra con el pasaje original.",
-      "Abre la palabra para explorar otras acepciones y ejemplos. Escucha cómo se pronuncia por separado o reproduce la frase completa. Guarda la expresión en tu cuaderno de vocabulario con la frase en la que la encontraste y su traducción.",
-      "Puedes elegir entre ocho idiomas para la interfaz y, por separado, para la traducción. Los ajustes, las claves de API y el vocabulario se guardan en tu perfil de Chrome. Exporta tus palabras y ejemplos como archivo JSON para hacer una copia o importarlos más adelante.",
-      "Necesitas tu propia clave de API de OpenAI o Anthropic, o acceso a una pasarela o un modelo local compatible con la API de OpenAI. Al traducir, el texto seleccionado se envía al servicio configurado. Al consultar acepciones o guardar una palabra, también puede enviarse el contexto. La lectura en voz alta utiliza una voz local compatible. Si eliges la voz de OpenAI, el texto que reproduzcas se enviará a OpenAI. Los proveedores externos pueden cobrar por el uso de sus API."
+      "Aprende inglés mientras lees en Chrome. Traduce en tu dispositivo, escucha la pronunciación y guarda palabras con su frase original.",
+      "En equipos compatibles, Chrome Local AI viene activado al instalar la extensión. Selecciona una frase en una página HTTPS y pulsa Traducir. Chrome puede descargar modelos y pedirte otro clic la primera vez. El modo local propone palabras y expresiones con traducciones básicas. Elige BYOK para obtener explicaciones en contexto.",
+      "La traducción local es gratuita. Cloud AI (BYOK) usa tu propia clave de API y puede generar cargos. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "No guardamos el historial. La traducción local y la detección de palabras clave se ejecutan en tu dispositivo. Con BYOK, el proveedor recibe la selección y puede recibir el original y la definición al consultar palabras. No adjuntamos la URL ni el título. Una voz instalada lee el original o una palabra. Si activas la voz de OpenAI en la nube, el texto se envía a OpenAI.",
+      "La interfaz está disponible en español, inglés, chino simplificado, tailandés, japonés, coreano, italiano y francés. El idioma de destino se elige por separado. Exporta el vocabulario a JSON para conservar significados y ejemplos. La importación combina las entradas por palabra y texto original, sin claves ni ajustes.",
+      "La versión 1.1.0 añade traducción y palabras clave en el dispositivo, controles de voz, ocho proveedores BYOK y una interfaz en tailandés. Conserva tu proveedor y vocabulario al actualizar."
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "Traduce sin salir de la página"
+        "file": "es/01-local.png",
+        "title": "Traducción en el dispositivo"
       },
       {
-        "file": "02-context.png",
-        "title": "Entiende cada palabra en contexto"
+        "file": "es/02-settings.png",
+        "title": "Ajustes de IA local"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "Escucha la palabra y la frase"
+        "file": "es/03-book.png",
+        "title": "Vocabulario"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "Crea tu cuaderno de vocabulario"
+        "file": "es/04-byok.png",
+        "title": "Ajustes de DeepSeek"
       },
       {
-        "file": "05-model.png",
-        "title": "Elige tu modelo de IA"
+        "file": "es/05-gemini.png",
+        "title": "Ajustes de Gemini"
       }
     ]
   },
   "it": {
+    "name": "Italiano",
     "title": "LingoTap – Traduttore IA e vocabolario inglese",
     "summary": "Traduci il testo selezionato, ascolta la pronuncia e salva le parole inglesi con le frasi originali ed esempi.",
     "paragraphs": [
-      "Quando leggi un articolo in inglese, può capitare che il significato abituale di una parola non torni. Seleziona la frase e fai clic su «Traduci» per confrontare l’originale con la traduzione e capire come viene usata la parola in quel passaggio.",
-      "Apri la voce per confrontare accezioni ed esempi. Puoi ascoltare la pronuncia della singola parola o l’intera frase. Salva l’espressione nel tuo quaderno di vocaboli insieme all’originale e alla traduzione, così ritroverai il contesto quando vorrai ripassarla.",
-      "L’interfaccia e la traduzione offrono otto lingue, selezionabili separatamente. Impostazioni, chiavi API e vocaboli vengono salvati nel profilo Chrome in uso. Puoi esportare parole ed esempi in formato JSON e importarli da un backup.",
-      "Serve una tua chiave API di OpenAI o Anthropic, oppure un gateway o un servizio locale compatibile con le API di OpenAI. Quando chiedi una traduzione, il testo selezionato viene inviato al servizio configurato. Anche consultare altre accezioni o salvare una parola può comportare l’invio del contesto. La lettura ad alta voce usa una voce locale compatibile. Se scegli la voce di OpenAI, il testo da leggere viene inviato a OpenAI. I fornitori esterni possono addebitare costi per le chiamate API."
+      "Impara l’inglese leggendo in Chrome. Traduci sul dispositivo, ascolta la pronuncia e salva le parole con la frase originale.",
+      "Sui computer compatibili, le nuove installazioni usano Chrome Local AI. Seleziona una frase in una pagina HTTPS e premi Traduci. Al primo uso Chrome può scaricare i modelli e chiedere un altro clic. In locale trovi parole ed espressioni con una traduzione di base. Per spiegazioni contestuali scegli BYOK.",
+      "La traduzione locale è gratuita. Cloud AI (BYOK) usa la tua chiave API e può comportare costi. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "La cronologia non viene registrata. La traduzione locale e la ricerca di parole chiave avvengono sul dispositivo. Con BYOK il fornitore riceve la selezione e può ricevere testo e significato per le voci di vocabolario. URL e titolo della pagina non vengono allegati. Una voce locale installata legge il testo originale o una parola. Se attivi la voce OpenAI in modalità cloud, il testo viene inviato a OpenAI.",
+      "Per l’interfaccia scegli italiano, inglese, cinese semplificato, thailandese, giapponese, coreano, spagnolo o francese. La lingua di destinazione si imposta separatamente. Esporta il vocabolario in JSON per conservare significati ed esempi. L’importazione unisce le voci per parola e testo originale, senza chiavi né impostazioni.",
+      "La versione 1.1.0 aggiunge traduzione e parole chiave locali, controlli vocali, otto fornitori BYOK e interfaccia in thailandese. L’aggiornamento mantiene fornitore e vocabolario."
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "Traduci senza cambiare pagina"
+        "file": "it/01-local.png",
+        "title": "Traduzione sul dispositivo"
       },
       {
-        "file": "02-context.png",
-        "title": "Scopri il significato nel contesto"
+        "file": "it/02-settings.png",
+        "title": "Impostazioni IA locale"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "Ascolta la parola e la frase"
+        "file": "it/03-book.png",
+        "title": "Vocabolario"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "Crea il tuo quaderno di vocaboli"
+        "file": "it/04-byok.png",
+        "title": "Impostazioni DeepSeek"
       },
       {
-        "file": "05-model.png",
-        "title": "Scegli il tuo modello di IA"
+        "file": "it/05-gemini.png",
+        "title": "Impostazioni Gemini"
       }
     ]
   },
   "fr": {
+    "name": "Français",
     "title": "LingoTap – Traduction IA et vocabulaire anglais",
     "summary": "Traduisez une sélection, écoutez la prononciation et enregistrez les mots anglais avec leur phrase d’origine et des exemples.",
     "paragraphs": [
-      "Dans une documentation en anglais, un mot familier peut prendre un sens inattendu. Sélectionnez la phrase et cliquez sur « Traduire » pour lire sa traduction sur place et retrouver le sens du mot dans ce passage.",
-      "Dépliez le mot pour comparer ses sens et ses exemples. Écoutez sa prononciation, puis la phrase entière. Un clic sur ＋ permet de conserver le mot, la phrase d’origine et sa traduction dans votre carnet de vocabulaire pour les revoir ensemble.",
-      "La langue de l’interface et la langue de traduction se choisissent indépendamment parmi huit langues. Vos réglages, vos clés API et votre carnet sont enregistrés dans votre profil Chrome. Les mots et les exemples peuvent être exportés en JSON ou importés depuis une sauvegarde.",
-      "Utilisez votre propre clé API OpenAI ou Anthropic, ou connectez une passerelle ou un modèle local compatible avec l’API d’OpenAI. Lorsque vous demandez une traduction, la sélection est envoyée au service configuré. Consulter d’autres sens ou enregistrer un mot peut aussi lui transmettre le contexte. La lecture à voix haute utilise une voix locale compatible. Si vous choisissez la voix d’OpenAI, le texte à lire est envoyé à OpenAI. Les fournisseurs tiers peuvent facturer les appels à leur API."
+      "Apprenez l’anglais en lisant dans Chrome. Traduisez sur votre appareil, écoutez les mots et enregistrez-les avec leur phrase d’origine.",
+      "Sur ordinateur compatible, Chrome Local AI est activé à la première installation. Sélectionnez une phrase sur une page HTTPS et cliquez sur Traduire. Chrome peut télécharger les modèles et demander un second clic. Le mode local propose des mots et expressions avec une traduction simple. Choisissez BYOK pour les explications en contexte.",
+      "La traduction locale est gratuite. Cloud AI (BYOK) utilise votre propre clé API et peut entraîner des frais. Cloud AI (BYOK) · OpenAI, Claude, Google Gemini, Grok (xAI), OpenRouter, DeepSeek, Qwen (Alibaba Cloud), Kimi (Moonshot AI), MiniMax, Hunyuan (TokenHub), Custom (OpenAI-compatible).",
+      "L’historique de navigation n’est pas enregistré. La traduction locale et le repérage des mots se font sur l’appareil. En mode BYOK, le fournisseur reçoit la sélection et peut recevoir le texte source et le sens pour le vocabulaire. L’URL et le titre ne sont pas joints. Une voix locale installée lit le texte original ou un mot. En mode cloud, si vous activez la voix OpenAI, le texte à lire est transmis à OpenAI.",
+      "L’interface est disponible en français, anglais, chinois simplifié, thaï, japonais, coréen, espagnol et italien. La langue cible se règle séparément. Exportez le vocabulaire en JSON pour conserver les sens et les exemples. L’importation fusionne les entrées par mot et texte source, sans clés ni réglages.",
+      "La version 1.1.0 ajoute la traduction et les mots clés sur l’appareil, des commandes vocales, huit fournisseurs BYOK et une interface en thaï. La mise à jour conserve votre fournisseur et votre vocabulaire."
     ],
     "images": [
       {
-        "file": "01-translate.png",
-        "title": "Traduisez sans quitter la page"
+        "file": "fr/01-local.png",
+        "title": "Traduction sur l’appareil"
       },
       {
-        "file": "02-context.png",
-        "title": "Comprenez le mot en contexte"
+        "file": "fr/02-settings.png",
+        "title": "Paramètres de l’IA locale"
       },
       {
-        "file": "03-pronunciation.png",
-        "title": "Écoutez le mot et la phrase"
+        "file": "fr/03-book.png",
+        "title": "Vocabulaire"
       },
       {
-        "file": "04-vocabulary.png",
-        "title": "Créez votre carnet de vocabulaire"
+        "file": "fr/04-byok.png",
+        "title": "Paramètres DeepSeek"
       },
       {
-        "file": "05-model.png",
-        "title": "Choisissez votre modèle d’IA"
+        "file": "fr/05-gemini.png",
+        "title": "Paramètres Gemini"
       }
     ]
   }
@@ -282,11 +306,10 @@ button[aria-pressed=true]{border:2px solid var(--accent);padding:1px!important}a
 <script>
 const listings=JSON.parse(document.getElementById('listings').textContent);
 const locale=document.getElementById('locale'),copy=document.getElementById('copy'),thumbs=document.getElementById('thumbs');
-const names={en:'English',zh_CN:'简体中文',zh_TW:'繁體中文',ja:'日本語',ko:'한국어',es:'Español',it:'Italiano',fr:'Français'};
 let current=0;
-for(const k of Object.keys(listings))locale.add(new Option(names[k],k));
+for(const k of Object.keys(listings))locale.add(new Option(listings[k].name,k));
 function selectImage(i){
-  current=i;const k=locale.value,item=listings[k].images[i],url='screenshots/'+k+'/'+item.file;
+  current=i;const k=locale.value,item=listings[k].images[i],url='screenshots/'+item.file;
   const hero=document.getElementById('hero');hero.src=url;hero.alt=item.title;document.getElementById('full').href=url;
   [...thumbs.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
 }
@@ -295,7 +318,7 @@ function render(){
   for(const el of [document.getElementById('metadata'),copy,thumbs,document.getElementById('full')])el.lang=tag;
   document.getElementById('name').textContent=data.title;document.getElementById('summary').textContent=data.summary;
   copy.replaceChildren(...data.paragraphs.map(text=>{const p=document.createElement('p');p.textContent=text;return p}));
-  thumbs.replaceChildren(...data.images.map((item,i)=>{const b=document.createElement('button'),img=document.createElement('img');b.type='button';b.setAttribute('aria-label',item.title);b.title=item.title;img.alt='';img.src='screenshots/'+k+'/'+item.file;b.append(img);b.onclick=()=>selectImage(i);return b}));
+  thumbs.replaceChildren(...data.images.map((item,i)=>{const b=document.createElement('button'),img=document.createElement('img');b.type='button';b.setAttribute('aria-label',item.title);b.title=item.title;img.alt='';img.src='screenshots/'+item.file;b.append(img);b.onclick=()=>selectImage(i);return b}));
   selectImage(current);
 }
 const initial=location.hash.slice(1);locale.value=Object.hasOwn(listings,initial)?initial:'en';render();
