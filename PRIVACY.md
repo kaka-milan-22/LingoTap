@@ -2,7 +2,7 @@
 
 Last updated December 16, 2026 · LingoTap v1.1.0
 
-Check the installed version in Settings. Earlier versions such as v1.0.8 require a configured provider for translation.
+Check the installed version in Settings. Earlier versions such as [v1.0.8](https://github.com/kaka-milan-22/LingoTap/blob/v1.0.8/PRIVACY.md) require a configured provider for translation.
 
 ## What LingoTap does
 
@@ -57,4 +57,4 @@ LingoTap does not sell user data, use it for advertising or include developer an
 
 ## Contact and changes
 
-For privacy questions, contact the maintainer via the [LingoTap contact page](https://lingotap.kakacn.com/contact/). Please do not include API keys or private text in a public issue. Changes to this policy will be posted on this page with an updated date.
+For privacy questions, contact the maintainer through the LingoTap project’s [GitHub Issues](https://github.com/kaka-milan-22/LingoTap/issues). Please do not include API keys or private text in a public issue. Changes to this policy will be posted on this page with an updated date.
