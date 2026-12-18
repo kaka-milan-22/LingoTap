@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "LingoTap – AI 翻訳と英単語帳"
+    "message": "LingoTap – 選択したテキストを端末内で AI 翻訳"
   },
   "extensionDescription": {
-    "message": "ウェブページで選択した英文をその場で翻訳。文脈に合った意味や発音を確認し、原文や例文と一緒に英単語を保存できます。"
+    "message": "対応するパソコン版 Chrome で選択した文章を無料で端末内翻訳。API キー不要。発音を聞いて英単語を原文と一緒に保存できます。"
   }
 }

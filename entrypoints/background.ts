@@ -10,8 +10,11 @@ import {
   parseConfig,
   publicError,
   languages,
+  normalizeTargetOrder,
   prefs,
   type Config,
+  type Prefs,
+  type Target,
 } from "../lib/common";
 import {
   markMastered,
@@ -65,16 +68,34 @@ export default defineBackground(() => {
       }
       await chrome.storage.local.remove(["geminiDataNoticeV1", "geminiDataNoticeV2"]);
     });
-  async function config(): Promise<Config> {
+  async function settings(): Promise<{ config: Config; targetOrder?: Target[] }> {
     await storageReady;
-    const stored = await chrome.storage.local.get(["config", "defaultTarget"]);
+    const stored = await chrome.storage.local.get(["config", "defaultTarget", "targetOrder"]);
     // A missing engine on an existing profile means legacy BYOK.
     const current = { ...defaults, ...(stored.config ?? { local: true }) };
     if (stored.config && typeof stored.config.model !== "string") current.model = "";
     if (typeof stored.defaultTarget === "string" && Object.hasOwn(languages, stored.defaultTarget))
       current.target = stored.defaultTarget;
-    return current;
+    return {
+      config: current,
+      ...(stored.targetOrder !== undefined && { targetOrder: normalizeTargetOrder(stored.targetOrder) }),
+    };
   }
+  async function broadcast(
+    message: { type: "updated"; prefs: Prefs } | { type: "targetOrder"; targetOrder: Target[] },
+  ) {
+    for (const tab of await chrome.tabs.query({}))
+      if (tab.id != null) void chrome.tabs.sendMessage(tab.id, message).catch(() => {});
+  }
+  // Keep ordering independent of settings updates, which stop active playback.
+  let orderUpdates = Promise.resolve();
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area !== "local" || !changes.targetOrder) return;
+    const targetOrder = normalizeTargetOrder(changes.targetOrder.newValue);
+    orderUpdates = orderUpdates
+      .then(() => broadcast({ type: "targetOrder", targetOrder }))
+      .catch(() => {});
+  });
   const title = (c: Config) => {
     const label = tr(c.ui, "selection");
     const to = destination(c);
@@ -87,7 +108,7 @@ export default defineBackground(() => {
     // inside the queue and keep an existing menu in place.
     const task = menuQueue.then(async () => {
       const props: chrome.contextMenus.CreateProperties = {
-        title: title(await config()),
+        title: title((await settings()).config),
         contexts: ["selection"],
         documentUrlPatterns: ["http://*/*", "https://*/*"],
       };
@@ -146,10 +167,10 @@ export default defineBackground(() => {
       if (!Object.hasOwn(messageFields, m.type)) throw Error("unknown");
       if (Object.keys(m).some((key) => key !== "type" && !messageFields[m.type].includes(key)))
         throw Error("format");
-      const c = await config();
+      const { config: c, targetOrder } = await settings();
       switch (m.type) {
         case "prefs":
-          return prefs(c);
+          return { ...prefs(c), ...(targetOrder && { targetOrder }) };
         case "options":
           await chrome.runtime.openOptionsPage();
           return;
@@ -206,7 +227,7 @@ export default defineBackground(() => {
       if (!trusted) throw Error("unknown");
       switch (m.type) {
         case "settings":
-          return { config: c };
+          return { config: c, targetOrder };
         case "save": {
           const next = parseConfig(m.config);
           requireModel(next);
@@ -222,12 +243,7 @@ export default defineBackground(() => {
             defaultTarget: next.target,
           });
           await syncMenu();
-          const nextPrefs = prefs(next);
-          for (const tab of await chrome.tabs.query({}))
-            if (tab.id != null)
-              void chrome.tabs
-                .sendMessage(tab.id, { type: "updated", prefs: nextPrefs })
-                .catch(() => {});
+          await broadcast({ type: "updated", prefs: prefs(next) });
           return;
         }
         case "models":

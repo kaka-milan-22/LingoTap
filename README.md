@@ -26,7 +26,7 @@ Built with WXT and TypeScript, LingoTap offers eight interface languages includi
 
 Install LingoTap from the [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg) and pin it in the extensions menu. Check the installed version beside LingoTap in Settings or Vocabulary.
 
-This guide covers v1.1.0. Check your version in Settings. Earlier builds may require a key. Chrome Local AI requires desktop Chrome 138 or later and a supported device and language pair. The first download requires a connection. Once the models are ready, translation can work offline on supported pages.
+This guide covers v1.1.2. Check your version in Settings. Earlier builds may require a key. Chrome Local AI requires desktop Chrome 138 or later and a supported device and language pair. The first download requires a connection. Once the models are ready, translation can work offline on supported pages.
 
 ### Build from source
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.1.0-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
+Load the unpacked build from `.output/chrome-mv3`. The distribution archive is `.output/lingotap-1.1.2-chrome.zip`. After rebuilding, click **Reload** on the extension in Chrome and refresh the target webpage.
 
 The extension restricts credential access to trusted extension contexts and checks the sender and payload of extension messages. See the [changelog](CHANGELOG.md).
 
@@ -80,6 +80,8 @@ Use Google AI Studio to create your own key. Select Google Gemini, enter the key
 
 Select text on an HTTP or HTTPS page. Click **Translate** to use your default target language, or **▾** to choose a language for this translation. Available targets are Simplified Chinese, English, Japanese, Korean, Spanish, Italian, Thai, and French. The **Translate selection** context menu uses your default target. The popup stays in place while you scroll. Click outside it to close it.
 
+In **Settings**, click the sort icon beside **Default Target Language**. Drag a language or press ↑ or ↓ on a focused row. The order saves automatically and updates the **▾** menu without changing your default language. To move the translation popup, drag the bar at the top. Double-click the bar to reset its position.
+
 Click the speaker icon in the translation popup to hear the original text. To change the voice, see **Read aloud** below.
 
 In BYOK mode, expand a word or phrase to see additional meanings and translated examples. Click **＋** to save the vocabulary details, selected text, and translation. A **✓** marks a saved example. Different examples of the same word appear together in **Vocabulary**. Choose **Delete word** to remove the word and all its examples, including those hidden by a search. Mark a term as mastered to hide matching local suggestions for that language. Choose Review again to restore them.
@@ -100,7 +102,7 @@ Your API key and settings stay in extension storage in the current Chrome profil
 
 ## Verification
 
-[v1.1.0](CHANGELOG.md)
+[v1.1.2](CHANGELOG.md)
 
 ```sh
 npm test

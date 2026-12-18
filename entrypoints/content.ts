@@ -7,7 +7,7 @@ import {
   defaults,
   explain,
   lang,
-  languages,
+  normalizeTargetOrder,
   prefs,
   rpc,
   type Prefs,
@@ -25,6 +25,10 @@ export default defineContentScript({
       anchor = { left: 8, top: 8, bottom: 8 },
       version = 0;
     let host: HTMLElement | undefined, box: HTMLElement, draw: (() => void) | undefined;
+    let targetOrder = normalizeTargetOrder(), orderRevision = 0;
+    let manual: { left: number; top: number } | undefined;
+    let drag: { handle: HTMLElement; id: number; dx: number; dy: number } | undefined;
+    const resize = new ResizeObserver(position);
     const popupSelector = "div[data-lingotap-popup]";
     const t = (key: Message, value?: string | number) => tr(p.ui, key, value);
     const node = (tag: string, text = "") => {
@@ -44,6 +48,9 @@ export default defineContentScript({
     const reader = createReader(() => p, t);
     const engine = localEngine();
     function close() {
+      stopDrag();
+      manual = undefined;
+      resize.disconnect();
       engine.cancel();
       reader.stop();
       version++;
@@ -53,16 +60,55 @@ export default defineContentScript({
     }
     function position() {
       if (!host) return;
-      const w = box.offsetWidth,
-        h = box.offsetHeight;
-      box.style.left = Math.max(8, Math.min(anchor.left, innerWidth - w - 8)) + "px";
-      box.style.top =
-        Math.max(
-          8,
-          anchor.bottom + h + 14 < innerHeight
-            ? anchor.bottom + 6
-            : Math.min(innerHeight - h - 8, anchor.top - h - 6),
-        ) + "px";
+      const { width, height } = box.getBoundingClientRect();
+      const autoTop = anchor.bottom + height + 14 < innerHeight
+        ? anchor.bottom + 6
+        : anchor.top - height - 6;
+      const left = Math.max(8, Math.min(manual?.left ?? anchor.left, innerWidth - width - 8));
+      const top = Math.max(8, Math.min(manual?.top ?? autoTop, innerHeight - height - 8));
+      if (manual) manual = { left, top };
+      box.style.left = left + "px";
+      box.style.top = top + "px";
+    }
+    function stopDrag() {
+      if (!drag) return;
+      const { handle, id } = drag;
+      drag = undefined;
+      box.removeAttribute("data-dragging");
+      if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+    }
+    function dragHandle() {
+      const handle = node("div");
+      handle.className = "drag-handle";
+      handle.onpointerdown = (e) => {
+        if (!e.isTrusted || !e.isPrimary || e.button !== 0 || drag) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const { left, top } = box.getBoundingClientRect();
+        handle.setPointerCapture(e.pointerId);
+        drag = { handle, id: e.pointerId, dx: e.clientX - left, dy: e.clientY - top };
+        box.setAttribute("data-dragging", "");
+      };
+      handle.onpointermove = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        e.stopPropagation();
+        if (!(e.buttons & 1)) return stopDrag();
+        manual = { left: e.clientX - drag.dx, top: e.clientY - drag.dy };
+        position();
+      };
+      handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        e.stopPropagation();
+        stopDrag();
+      };
+      handle.onclick = (e) => e.stopPropagation();
+      handle.ondblclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        manual = undefined;
+        position();
+      };
+      return handle;
     }
     function paint(view: () => void) {
       if (!host) {
@@ -77,6 +123,7 @@ export default defineContentScript({
         box = node("div");
         root.append(style, box);
         document.documentElement.append(host);
+        resize.observe(box);
         box.onmousedown = (e) => {
           if (e.button === 0 && e.target instanceof Element && e.target.closest("button"))
             e.preventDefault();
@@ -85,11 +132,12 @@ export default defineContentScript({
       draw = view;
       box.className = "box " + p.theme;
       box.lang = uiLocale(p.ui);
-      box.replaceChildren();
       view();
       position();
     }
     function split(open = false) {
+      stopDrag();
+      manual = undefined;
       paint(() => {
         const bar = node("div");
         bar.className = "split";
@@ -100,11 +148,11 @@ export default defineContentScript({
           btn(translateLabel(), () => void run()),
           arrow,
         );
-        box.append(bar);
+        box.replaceChildren(bar);
         if (open) {
           const menu = node("div");
           menu.className = "menu";
-          for (const target of Object.keys(languages) as Target[])
+          for (const target of targetOrder)
             menu.append(btn(lang(target, p.ui), () => void run(target)));
           box.append(menu);
         }
@@ -115,9 +163,15 @@ export default defineContentScript({
       return p.destination ? label + " → " + p.destination : label;
     }
     function panel() {
-      const n = node("div");
-      n.className = "result";
-      box.append(n);
+      // Keep the handle mounted so progress and results cannot break pointer capture.
+      let n = box.querySelector<HTMLElement>(".result");
+      if (!n) {
+        n = node("div");
+        n.className = "result";
+        box.replaceChildren(dragHandle(), n);
+      }
+      box.firstElementChild!.setAttribute("title", t("dragPanel"));
+      n.replaceChildren();
       return n;
     }
     async function run(target: Target = p.target) {
@@ -330,8 +384,10 @@ export default defineContentScript({
       source = text;
       if (rect) anchor = rect;
       try {
-        const latest = await rpc<Prefs>("prefs");
+        const revision = orderRevision;
+        const latest = await rpc<Prefs & { targetOrder?: Target[] }>("prefs");
         if (id !== version) return;
+        if (revision === orderRevision) targetOrder = normalizeTargetOrder(latest.targetOrder);
         p = latest;
         if (now) void run();
         else split();
@@ -371,6 +427,7 @@ export default defineContentScript({
       document,
       "contextmenu",
       (e) => {
+        if (e.target === host) return;
         anchor = {
           left: (e as MouseEvent).clientX,
           top: (e as MouseEvent).clientY,
@@ -380,6 +437,7 @@ export default defineContentScript({
       true,
     );
     ctx.addEventListener(window, "resize", position);
+    ctx.addEventListener(window, "blur", stopDrag);
     ctx.addEventListener(window, "pagehide", () => {
       close();
       engine.release();
@@ -390,6 +448,11 @@ export default defineContentScript({
       if (!sender.id || sender.id !== chrome.runtime.id || sender.tab || !m) return;
       if (m.type === "context" && typeof m.source === "string" && m.source.trim())
         void activate(m.source, selected()?.rect, true);
+      if (m.type === "targetOrder") {
+        orderRevision++;
+        targetOrder = normalizeTargetOrder(m.targetOrder);
+        if (host && box.querySelector(".menu")) split(true);
+      }
       if (m.type === "updated" && m.prefs && typeof m.prefs.destination === "string") {
         if (m.prefs.destination !== p.destination || m.prefs.speech !== p.speech) close();
         else reader.stop();

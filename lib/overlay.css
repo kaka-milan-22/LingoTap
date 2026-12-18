@@ -1,3 +1,4 @@
+@import "./theme.css";
 @import "./reader.css";
 
 :host {
@@ -5,19 +6,13 @@
   color-scheme: dark;
 }
 .box {
-  --bg: #24272a;
-  --text: #e9e7df;
-  --muted: #c0c4be;
-  --line: #474b4d;
-  --accent: #b6d3be;
-  color-scheme: dark;
   display: block;
   box-sizing: border-box;
   position: fixed;
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -33,20 +28,16 @@
 @supports (backdrop-filter: blur(1px)) {
   @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
     .box:not(.light):has(> .result) {
-      background: rgb(30 33 39 / 70%);
+      /* Stay close to the solid surface even over a white document. */
+      background: rgb(26 32 33 / 97%);
       backdrop-filter: blur(24px) saturate(115%);
-      border-color: rgb(255 255 255 / 18%);
+      border-color: var(--control-line);
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 12px 36px #0004, 0 2px 6px #0002;
     }
   }
 }
 .box.light {
-  --bg: #fff;
-  --text: #232a24;
-  --muted: #4a554e;
-  --line: #cbd3cc;
-  --accent: #305e41;
-  color-scheme: light;
+  box-shadow: 0 10px 28px rgb(26 50 43 / 12%), 0 2px 6px rgb(26 50 43 / 5%);
 }
 .split {
   display: flex;
@@ -66,11 +57,30 @@ button {
 }
 button:hover,
 button:focus-visible {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--hover);
+  color: var(--on-selected);
 }
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+button[aria-expanded="true"],
+.read {
+  color: var(--on-selected);
+  background: var(--selected);
+}
+.read:not([data-playback]):hover,
+button[aria-expanded="true"]:hover,
+button:active {
+  color: var(--on-selected);
+  background: var(--pressed);
+}
+button:disabled {
+  color: var(--muted);
+  background: var(--hover);
+}
+.read[data-playback]:focus-visible {
+  outline-color: var(--on-accent);
 }
 .menu {
   display: grid;
@@ -79,10 +89,47 @@ button:focus-visible {
 .menu button {
   text-align: start;
 }
+.box:has(> .result) {
+  width: min(398px, calc(100vw - 16px));
+  scroll-padding-top: 24px;
+}
+.drag-handle {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  background: inherit;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.drag-handle::before {
+  content: "";
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.68;
+}
+.drag-handle:hover::before,
+[data-dragging] .drag-handle::before {
+  background: var(--accent);
+  opacity: 1;
+}
+.box[data-dragging] .drag-handle {
+  cursor: grabbing;
+}
+.box[data-dragging]:has(> .result) {
+  box-shadow: 0 16px 44px #0006, 0 4px 10px #0003;
+}
+.box.light[data-dragging]:has(> .result) {
+  box-shadow: 0 14px 36px rgb(26 50 43 / 19%), 0 4px 10px rgb(26 50 43 / 9%);
+}
 .result {
   box-sizing: border-box;
-  width: min(396px, calc(100vw - 18px));
-  padding: 16px 18px;
+  padding: 2px 18px 16px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -120,7 +167,6 @@ button:focus-visible {
   padding: 0;
   margin-top: 8px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
 }
 .word small {
   color: var(--muted);
@@ -148,7 +194,8 @@ button:focus-visible {
   color: var(--muted);
 }
 
-.result a { color: inherit; }
+.result a { color: var(--accent); }
+.result a:hover { color: var(--on-selected); }
 .split button:first-child { overflow-wrap: anywhere; }
 .box:lang(th) {
   font-family: system-ui, "Thonburi", "Noto Sans Thai", sans-serif;

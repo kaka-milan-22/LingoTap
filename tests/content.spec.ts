@@ -111,6 +111,72 @@ async function select(page: Page, id: string) {
   });
 }
 
+for (const [theme, surface, text, selected, accent] of [
+  ["dark", "rgb(32, 38, 39)", "rgb(230, 233, 229)", "rgb(27, 68, 63)", "rgb(119, 216, 195)"],
+  ["light", "rgb(253, 254, 253)", "rgb(26, 37, 35)", "rgb(204, 243, 234)", "rgb(6, 121, 111)"],
+] as const) {
+  test(`the ${theme} theme covers the selection menu and translation result`, async ({ page }) => {
+    await setup(page, false, { ...defaults, theme });
+    await select(page, "#second");
+    await expect(page.locator(".box")).toHaveCSS("background-color", surface);
+    await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
+    await expect(page.getByText(translation, { exact: true })).toHaveCSS("color", text);
+    await expect(page.locator(".word-read")).toHaveCSS("background-color", selected);
+    await expect(page.getByRole("button", { name: "Save resilient" })).toHaveCSS("color", accent);
+  });
+}
+
+test("live theme changes stay inside the shadow popup on a narrow page", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  const { messages } = await setup(page);
+  await page.addStyleTag({ content: `
+    :root { --surface: hotpink; --text: red; }
+    ::selection { background-color: rgb(41, 76, 129); }
+    .box, button { color: red !important; }
+  ` });
+  await select(page, "#second");
+  await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
+  const result = page.getByText(translation, { exact: true });
+  await expect(result).toBeVisible();
+  for (const theme of ["light", "dark"] as const) {
+    await page.evaluate(value => {
+      Reflect.get(window, "lingoMessage")({ type: "updated", prefs: value }, { id: chrome.runtime.id });
+    }, prefs({ ...defaults, theme }));
+    await expect(result).toHaveCSS("color", theme === "light" ? "rgb(26, 37, 35)" : "rgb(230, 233, 229)");
+    await expect(page.locator(".box")).toHaveCSS("color-scheme", theme);
+    await expect(page.locator(".box")).toBeInViewport({ ratio: 1 });
+    expect(await page.locator(".box").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.locator("#second").evaluate(el => getComputedStyle(el, "::selection").backgroundColor))
+      .toBe("rgb(41, 76, 129)");
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(second);
+  }
+  expect(messages.map(m => m.type)).toEqual(["prefs", "translate"]);
+});
+
+test("dark results use a solid surface for reduced transparency or forced colors", async ({ page }) => {
+  await setup(page);
+  const client = await page.context().newCDPSession(page);
+  const media = (transparency: string, colors: string) => client.send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-reduced-transparency", value: transparency },
+      { name: "forced-colors", value: colors },
+    ],
+  });
+  await media("no-preference", "none");
+  await select(page, "#second");
+  await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
+  const box = page.locator(".box");
+  await expect(box).toHaveCSS("backdrop-filter", /blur\(/);
+  await media("reduce", "none");
+  await expect(box).toHaveCSS("backdrop-filter", "none");
+  await expect(box).toHaveCSS("background-color", "rgb(32, 38, 39)");
+  await media("no-preference", "active");
+  expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
+  await expect(box).toHaveCSS("backdrop-filter", "none");
+  await expect(box).toHaveCSS("background-color", /^rgb\(/);
+  await expect(page.getByText(translation, { exact: true })).toBeVisible();
+});
+
 test("consecutive selections translate the latest text", async ({ page }) => {
   const { messages } = await setup(page, false, { ...defaults, target: "ja" });
   await select(page, "#first");
@@ -227,29 +293,90 @@ test("selection shows the custom origin and sends no text until Translate", asyn
   expect(messages[1]).toMatchObject({ source: second, destination: "http://localhost:8080" });
 });
 
+async function mockSpeech(page: Page, localAvailable: boolean) {
+  await page.evaluate((available) => {
+    const spoken: string[] = [];
+    Object.assign(window, { spoken });
+    Object.defineProperties(window.speechSynthesis, {
+      getVoices: { value: () => [
+        { name: "Remote Neural", voiceURI: "remote", lang: "en-US", localService: false, default: true },
+        ...(available ? [{ name: "Local", voiceURI: "local", lang: "en-GB", localService: true }] : []),
+      ] },
+      cancel: { value: () => {} },
+      speak: { value: (u: { voice?: SpeechSynthesisVoice; onstart: () => void }) => {
+        spoken.push(u.voice?.name ?? "default");
+        u.onstart();
+      } },
+    });
+    // Use a writable voice field so the fixture can represent browser voices.
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {} });
+  }, localAvailable);
+}
+
+function stopContrast(button: Element) {
+  function luminance(rgb: string) {
+    const [r, g, b] = rgb.match(/\d+/g)!.map(n => {
+      const v = Number(n) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const icon = luminance(getComputedStyle(button.querySelector("svg rect")!).fill);
+  const bg = luminance(getComputedStyle(button).backgroundColor);
+  return (Math.max(icon, bg) + 0.05) / (Math.min(icon, bg) + 0.05);
+}
+
+for (const theme of ["dark", "light"] as const) {
+  test(`${theme} popup stop icons stay legible on hover and press during speech`, async ({ page }) => {
+    await setup(page, false, { ...defaults, theme });
+    await mockSpeech(page, true);
+    await select(page, "#second");
+    await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
+    const contrast: Record<string, number> = {};
+    for (const selector of [".result > .read", ".word-read"]) {
+      const read = page.locator(selector);
+      await read.hover();
+      const idleHover = await read.evaluate(el => getComputedStyle(el).backgroundColor);
+      await read.click();
+      await expect(read).toHaveAttribute("data-playback", "playing");
+      await expect(read.locator("svg rect")).toBeVisible();
+      await read.hover();
+      await expect(read).not.toHaveCSS("background-color", idleHover);
+      contrast[selector + ":hover"] = await read.evaluate(stopContrast);
+      await page.mouse.down();
+      contrast[selector + ":active"] = await read.evaluate(stopContrast);
+      await page.mouse.up();
+      await expect(read.locator("svg rect")).toBeHidden();
+      await expect(read.locator("svg path").first()).toBeVisible();
+      await expect(read).toHaveCSS("background-color", idleHover);
+    }
+    expect(Math.min(...Object.values(contrast)), JSON.stringify(contrast)).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
 for (const localAvailable of [true, false]) {
   test(`system speech uses a matching local voice (available: ${localAvailable})`, async ({ page }) => {
     await setup(page);
-    await page.evaluate((available) => {
-      const spoken: string[] = [];
-      Object.assign(window, { spoken });
-      Object.defineProperties(window.speechSynthesis, {
-        getVoices: { value: () => [
-          { name: "Remote Neural", voiceURI: "remote", lang: "en-US", localService: false, default: true },
-          ...(available ? [{ name: "Local", voiceURI: "local", lang: "en-GB", localService: true }] : []),
-        ] },
-        cancel: { value: () => {} },
-        speak: { value: (u: SpeechSynthesisUtterance) => spoken.push(u.voice?.name ?? "default") },
-      });
-      // Use a writable voice field so the fixture can represent browser voices.
-      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {} });
-    }, localAvailable);
+    await mockSpeech(page, localAvailable);
     await select(page, "#second");
     await page.getByRole("button", { name: translateLabel + "OpenAI" }).click();
     await expect(page.getByRole("button", { name: "Read original aloud" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Read translation aloud" })).toHaveCount(0);
+    const read = page.locator(".result > .read");
+    const idle = await read.evaluate(el => getComputedStyle(el).backgroundColor);
     await page.getByRole("button", { name: "Read original aloud" }).click();
-    if (!localAvailable) await expect(page.getByText(/No local system voice/)).toBeVisible();
+    await page.mouse.move(0, 0);
+    if (localAvailable) {
+      await expect(read).toHaveAttribute("data-playback", "playing");
+      await expect(read).not.toHaveCSS("background-color", idle);
+      await read.press("Enter");
+      await expect(read).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Tab");
+    } else {
+      await expect(page.getByText(/No local system voice/)).toBeVisible();
+    }
+    await expect(read).toHaveAccessibleName("Read original aloud");
+    await expect(read).toHaveCSS("background-color", idle);
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken))
       .toEqual(localAvailable ? ["Local"] : []);
   });

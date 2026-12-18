@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "LingoTap – AI Translator & English Vocabulary Builder"
+    "message": "LingoTap – Select Text to Translate with Local AI"
   },
   "extensionDescription": {
-    "message": "Translate selected text with AI, listen to pronunciation and save English words with their original sentences and examples."
+    "message": "Translate selected text for free on supported desktop Chrome. No API key needed. Hear English words and save them with the sentence."
   }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2 — 2026-12-18
+
+- Reorder target languages in Settings by dragging a row or using the arrow keys. The order saves automatically and updates open translation menus without changing the default language.
+- Move the translation popup by its top handle. Double-click the handle to reset its position. A new selection opens the popup beside the selected text.
+- Refresh the light and dark themes across Settings, Vocabulary and the translation popup. Improve the visibility of playback controls.
+- Clarify local translation, API key requirements and saved examples in the extension name and description across all eight locales.
+
 ## 1.1.0 — 2026-12-16
 
 - Update the selection menu in place across reloads and sort model lists newest first.

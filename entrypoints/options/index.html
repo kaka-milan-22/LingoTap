@@ -23,11 +23,26 @@
             <div class="grid">
               <label
                 ><span></span
-                ><select id="ui"></select></label
-              ><label
-                ><span></span
-                ><select id="target"></select></label
-              ><label
+                ><select id="ui"></select></label>
+              <div class="target-field">
+                <label for="target" id="targetLabel"></label>
+                <div class="target-controls">
+                  <select id="target"></select>
+                  <button type="button" id="targetOrderToggle" aria-controls="targetOrder" aria-expanded="false">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h10M4 10h7M4 15h4M17 5v14m-4-4 4 4 4-4" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="targetOrder" hidden>
+                  <small id="targetOrderHint"></small>
+                  <ol id="targetOrderList" aria-labelledby="targetOrderToggle"></ol>
+                  <button type="button" id="targetOrderReset"></button>
+                </div>
+                <output id="targetOrderStatus" role="alert"></output>
+              </div>
+              <label
                 ><span></span
                 ><select id="theme"></select
               ></label>

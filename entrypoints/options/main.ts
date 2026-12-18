@@ -3,6 +3,7 @@ import { tr, uiLocale, uiNames, type Message } from "../../lib/i18n";
 import "./style.css";
 import { createReader } from "../../lib/reader";
 import { renderSenses } from "../../lib/senses";
+import { createTargetOrder } from "./target-order";
 import {
   wordKey,
   defaults,
@@ -13,7 +14,6 @@ import {
   requireModel,
   explain,
   languages,
-  lang,
   rpc,
   type Config,
   type Target,
@@ -26,6 +26,7 @@ const field = (id: string) => el<HTMLInputElement | HTMLSelectElement>("#" + id)
 let saved: Config = { ...defaults },
   draft = { ...saved };
 const t = (key: Message, value?: string | number) => tr(draft.ui, key, value);
+const targetOrder = createTargetOrder(() => draft);
 function options(id: string, values: string[][]) {
   const select = el<HTMLSelectElement>("#" + id);
   select.replaceChildren(...values.map(([value, label]) => new Option(label, value)));
@@ -84,7 +85,7 @@ function render() {
   field("speechKey").value = draft.speechKey;
   el("#speechNote").textContent = draft.speech === "system" ? t("systemNotice") : t("aiNotice");
   label("ui", "uiLanguage");
-  label("target", "defaultTarget");
+  el("#targetLabel").textContent = t("defaultTarget");
   label("theme", "theme");
   label("provider", "provider");
   el("#modelLabel").textContent = t("model") + " *";
@@ -97,10 +98,7 @@ function render() {
     ["dark", t("dark")],
     ["light", t("light")],
   ]);
-  options(
-    "target",
-    Object.keys(languages).map((k) => [k, lang(k as Target, draft.ui)]),
-  );
+  targetOrder.render();
   const local = !!draft.local;
   options("engine", [
     ["local", "Chrome Local AI · " + t("free")],
@@ -499,15 +497,17 @@ chrome.storage.onChanged.addListener((changes, area) => {
     const target = changes.defaultTarget.newValue;
     if (typeof target === "string" && Object.hasOwn(languages, target)) {
       draft.target = saved.target = target as Target;
-      field("target").value = target;
+      targetOrder.render();
     }
   }
+  if (area === "local" && changes.targetOrder) targetOrder.sync(changes.targetOrder.newValue);
   if (area === "local" && changes.entries && location.hash === "#book") void showBook();
 });
-rpc<{ config: Config }>("settings")
-  .then(({ config: c }) => {
+rpc<{ config: Config; targetOrder?: Target[] }>("settings")
+  .then(({ config: c, targetOrder: order }) => {
     saved = c;
     draft = { ...c };
+    targetOrder.init(order);
     render();
   })
   .catch((e) => (el("#status").textContent = explain(e, draft.ui)));

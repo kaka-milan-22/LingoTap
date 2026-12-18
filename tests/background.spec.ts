@@ -256,3 +256,26 @@ test("only options can delete a word with all its examples", async ({ page }) =>
   await expect(send(request, optionsSender)).resolves.toMatchObject({ ok: true });
   await expect(send({ type: "book" }, optionsSender)).resolves.toMatchObject({ value: [keep] });
 });
+
+test("stored order is read separately and never expands the public RPC surface", async ({ page }) => {
+  const config = { ...defaults, key: "fixture", speechKey: "fixture-speech" };
+  const send = await start(page, config);
+  const stored = ["es", "ja", null, "es", "toString", ["th"], { key: "fixture" }, "fr"];
+  await page.evaluate(targetOrder => chrome.storage.local.set({
+    defaultTarget: "ja", targetOrder,
+  }), stored);
+  const order = ["es", "ja", "fr", "zh-CN", "th", "en", "ko", "it"];
+  await expect(send({ type: "prefs" })).resolves.toEqual({ ok: true, value: {
+    ui: "en", target: "ja", speech: "system", theme: "dark", destination: "OpenAI", targetOrder: order,
+  } });
+  await expect(send({ type: "settings" }, optionsSender)).resolves.toEqual({ ok: true, value: {
+    config: { ...config, target: "ja" }, targetOrder: order,
+  } });
+  for (const type of ["prefs", "translate", "save"])
+    await expect(send({ type, targetOrder: [] })).resolves.toEqual({ ok: false, error: "format" });
+  for (const type of ["settings", "targetOrder"])
+    await expect(send({ type })).resolves.toEqual({ ok: false, error: "unknown" });
+  expect(await page.evaluate(() => Reflect.get(window, "fixtureStorage"))).toMatchObject({
+    level: "TRUSTED_CONTEXTS", config, defaultTarget: "ja", targetOrder: stored,
+  });
+});

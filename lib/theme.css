@@ -1,0 +1,35 @@
+/* Sage surfaces and Teal actions, scoped to the options page or the shadow panel. */
+:root,
+:host .box {
+  color-scheme: dark;
+  --bg: #15191b;
+  --surface: #202627;
+  --control: var(--bg);
+  --line: #394341;
+  --control-line: #505e5b;
+  --text: #e6e9e5;
+  --muted: #adbab6;
+  --accent: #77d8c3;
+  --on-accent: #102a26;
+  --hover: #2b3433;
+  --selected: #1b443f;
+  --on-selected: #a4efe0;
+  --pressed: #245a53;
+}
+:root[data-theme="light"],
+:host .box.light {
+  color-scheme: light;
+  --bg: #f4f7f6;
+  --surface: #fdfefd;
+  --control: #fff;
+  --line: #d7e0dc;
+  --control-line: #becdc8;
+  --text: #1a2523;
+  --muted: #56665f;
+  --accent: #06796f;
+  --on-accent: #fff;
+  --hover: #e8efec;
+  --selected: #ccf3ea;
+  --on-selected: #075e56;
+  --pressed: #a9e7d9;
+}

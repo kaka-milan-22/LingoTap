@@ -10,7 +10,11 @@ import { prepare } from "./warm-models.mjs";
 const root = await mkdtemp(join(tmpdir(), "lingotap-mv3-"));
 const ext = join(root, "extension"),
   profile = join(root, "profile");
-const archive = process.env.LINGOTAP_SCREEN_ZIP || ".output/lingotap-1.1.0-chrome.zip";
+// Store captures are pinned by SHA-256 in capture.mjs. Release checks use the current build.
+const version = process.env.LINGOTAP_SCREEN_ZIP && process.argv.includes("--screens")
+  ? "1.1.0"
+  : JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).version;
+const archive = process.env.LINGOTAP_SCREEN_ZIP || `.output/lingotap-${version}-chrome.zip`;
 const install = async (zip) => {
   await rm(ext, { recursive: true, force: true });
   await mkdir(ext);
@@ -67,7 +71,7 @@ const snap = async (page, client, pattern, timeout = 6000) => {
 try {
   await install(archive);
   const manifest = JSON.parse(await readFile(join(ext, "manifest.json")));
-  assert.equal(manifest.version, "1.1.0");
+  assert.equal(manifest.version, version);
   assert.deepEqual(manifest.permissions, ["storage", "contextMenus"]);
   if (process.argv.includes("--menu")) {
     // A command-line unpacked extension can be disabled after a hot reload
@@ -139,7 +143,7 @@ try {
     await ctx.close();
     for (let pass = 0; pass < 2; pass++) {
       const page = await open(profile);
-      assert.equal(await page.evaluate(() => chrome.runtime.getManifest().version), "1.1.0");
+      assert.equal(await page.evaluate(() => chrome.runtime.getManifest().version), version);
       assert.equal(await page.inputValue("#engine"), "cloud");
       assert.equal(await page.inputValue("#target"), "zh-CN");
       assert.deepEqual(
@@ -151,7 +155,7 @@ try {
       await ctx.close();
     }
     console.log(
-      "PASS 1.0.8 → 1.1.0 · two restarts, provider, key, model, target override, vocabulary",
+      `PASS 1.0.8 → ${version} · two restarts, provider, key, model, target override, vocabulary`,
     );
   } else if (process.argv.includes("--gemini")) {
     const options = await open(profile);

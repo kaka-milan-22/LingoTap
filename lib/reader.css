@@ -6,6 +6,13 @@
   display: inline;
 }
 .read[data-playback] {
-  background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.read[data-playback]:hover {
+  background: var(--on-selected);
+}
+.read[data-playback]:active {
+  background: var(--text);
 }
 .pause { font-size: 12px; padding: 4px 7px; margin-inline: 4px; }

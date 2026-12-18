@@ -26,7 +26,7 @@ LingoTap 基于 WXT 和 TypeScript，提供包括泰语在内的 8 种界面语�
 
 从 [Chrome Web Store](https://chromewebstore.google.com/detail/lingotap/cfdncgeodbegdpcedkcgnofdkpnkmjdg) 安装 LingoTap，在扩展菜单中固定它。**设置**和**生词本**顶栏的 LingoTap 旁显示当前安装的版本号。
 
-本文介绍 v1.1.0。请在设置中核对版本。旧版可能需要 API Key。Chrome Local AI 需要桌面 Chrome 138 或更高版本以及受支持的设备和语言组合。首次下载需要联网，模型就绪后可在支持的页面离线翻译。
+本文介绍 v1.1.2。请在设置中核对版本。旧版可能需要 API Key。Chrome Local AI 需要桌面 Chrome 138 或更高版本以及受支持的设备和语言组合。首次下载需要联网，模型就绪后可在支持的页面离线翻译。
 
 ### 从源码构建
 
@@ -38,7 +38,7 @@ npm run check
 npm run zip
 ```
 
-本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.1.0-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
+本地加载目录为 `.output/chrome-mv3`，分发包为 `.output/lingotap-1.1.2-chrome.zip`。更新已有安装时，在扩展管理页点 **Reload**，再刷新目标网页。
 
 扩展将凭据访问限制在 trusted extension contexts，并校验扩展消息的 sender 和 payload。详见 [CHANGELOG](CHANGELOG.md)。
 
@@ -80,6 +80,8 @@ Qwen 的 Workspace URL 和 Key 必须来自同一区域（新加坡或北京）�
 
 在 HTTP 或 HTTPS 网页上划词，点 **Translate** 使用默认语言。点 **▾** 后可为本次请求选择简体中文、英语、日语、韩语、西班牙语、意大利语、泰语或法语。右键菜单 **Translate selection** 使用默认语言。滚动时浮层固定在当前窗口位置，点击浮层外部即可收起。
 
+在**设置**中点击**默认目标语言**旁的排序图标，拖动语言行或聚焦后按 ↑ 或 ↓ 调整顺序。顺序会自动保存并同步到 **▾** 菜单，默认目标语言保持不变。拖动翻译浮窗顶部的短横条可以移动浮窗，双击短横条可恢复原位。
+
 点击翻译浮窗里的小喇叭即可朗读原文。音色可在下方「朗读」一节所述的设置中切换。
 
 BYOK 模式下，展开词汇可查看其他释义和带译文的例句。点 **＋** 保存词汇详情、所选原文和对应译文，**✓** 表示已保存。同一词的不同例句在**生词本**中归到同一个词条下。选择**删除生词**将一并删除该词的全部例句，包括搜索时未显示的例句。将词语标为已掌握后，同一源语言的本地推荐会隐藏该词。点击“重新学习”即可恢复。
@@ -100,7 +102,7 @@ API Key 和设置保存在当前 Chrome profile 的扩展本地存储中。在 B
 
 ## 验收记录
 
-[v1.1.0](CHANGELOG.md)
+[v1.1.2](CHANGELOG.md)
 
 ```sh
 npm test

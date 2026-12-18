@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { defaults, privacyURL } from "../lib/common";
+import { defaults, privacyURL, type Config } from "../lib/common";
 
-test("Settings explains the destination and binds custom keys to their origin", async ({ page }) => {
+async function openSettings(page: Page) {
   const origin = "http://settings.lingotap.test";
   const build = resolve(".output/chrome-mv3");
   const calls: string[] = [];
@@ -10,14 +10,17 @@ test("Settings explains the destination and binds custom keys to their origin", 
     const path = new URL(route.request().url()).pathname;
     return route.fulfill({ path: resolve(build, "." + path) });
   });
-  await page.exposeFunction("settingsRpc", ({ type }: { type: string }) => {
+  let saved: Config = { ...defaults, provider: "openai", model: "fixture", key: "test-only" };
+  await page.exposeFunction("settingsRpc", ({ type, config }: { type: string; config?: Config }) => {
     calls.push(type);
-    if (type === "settings") return {
-      ok: true,
-      value: { config: { ...defaults, provider: "openai", model: "fixture", key: "test-only" } },
-    };
+    if (type === "settings") return { ok: true, value: { config: saved } };
+    if (type === "save" && config) saved = config;
     if (type === "models") return {ok:true,value:{ids:["newest","older"],preferred:"newest"}};
     if (type === "test") return { ok: true, value: { translation: "Test response" } };
+    if (type === "book") return {
+      ok: true,
+      value: [{ term: "queue", meaning: "队列", source: "Join the queue.", translation: "加入队列。" }],
+    };
     return { ok: true };
   });
   await page.addInitScript(() => {
@@ -30,6 +33,75 @@ test("Settings explains the destination and binds custom keys to their origin", 
     });
   });
   await page.goto(origin + "/options.html");
+  return calls;
+}
+
+test("Settings and vocabulary use the saved theme, starting in dark mode", async ({ page }) => {
+  const calls = await openSettings(page);
+  const theme = page.locator("#theme");
+  const save = page.locator("#save");
+  await expect(theme).toHaveValue("dark");
+  for (const [mode, bg, surface, selected, accent] of [
+    ["dark", "rgb(21, 25, 27)", "rgb(32, 38, 39)", "rgb(27, 68, 63)", "rgb(119, 216, 195)"],
+    ["light", "rgb(244, 247, 246)", "rgb(253, 254, 253)", "rgb(204, 243, 234)", "rgb(6, 121, 111)"],
+  ]) {
+    await theme.selectOption(mode);
+    await expect(page.locator("body")).toHaveCSS("background-color", bg);
+    await expect(page.locator("#ns")).toHaveCSS("background-color", selected);
+    await expect(page.locator("#privacyPolicy")).toHaveCSS("color", accent);
+    await expect(save).toHaveCSS("background-color", accent);
+    const labelColor = await save.evaluate((el) => getComputedStyle(el).color);
+    await save.focus();
+    await page.keyboard.down("Space");
+    await expect(save).toHaveCSS("color", labelColor);
+    await page.keyboard.up("Space");
+    await expect(page.locator("#status")).not.toBeEmpty();
+    expect(calls.at(-1)).toBe("save");
+    await page.locator("#nb").press("Enter");
+    await expect(page.locator("article")).toHaveCSS("background-color", surface);
+    await expect(page.locator("article h2")).toHaveCSS("color", accent);
+    await expect(page.locator("#nb")).toHaveCSS("background-color", selected);
+    await page.locator("#ns").press("Enter");
+    await expect(theme).toHaveValue(mode);
+    await page.reload();
+    await expect(theme).toHaveValue(mode);
+    await expect(page.locator("body")).toHaveCSS("background-color", bg);
+  }
+});
+
+test("narrow model picker distinguishes invalid input, keyboard selection and hover in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openSettings(page);
+  const model = page.locator("#model");
+  const save = page.locator("#save");
+  for (const mode of ["dark", "light"]) {
+    await page.selectOption("#theme", mode);
+    const accent = await page.locator("#privacyPolicy").evaluate(el => getComputedStyle(el).color);
+    const selected = await page.locator("#ns").evaluate(el => getComputedStyle(el).backgroundColor);
+    await model.fill("   ");
+    await expect(save).toBeDisabled();
+    await expect(save).not.toHaveCSS("background-color", accent);
+    await expect(page.locator("#modelHint")).toHaveCSS("color", accent);
+    await page.locator("#load").click();
+    await expect(model).toHaveValue("newest");
+    await model.press("ArrowUp");
+    await expect(model).toHaveCSS("outline-color", accent);
+    await expect(model).toHaveCSS("outline-style", "solid");
+    const older = page.getByRole("option", { name: "older" });
+    const newest = page.getByRole("option", { name: "newest" });
+    await newest.hover();
+    await expect(older).toHaveCSS("background-color", selected);
+    await expect(newest).not.toHaveCSS("background-color", selected);
+    await expect(newest).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await model.press("Enter");
+    await expect(model).toHaveValue("older");
+    await expect(save).toBeEnabled();
+  }
+});
+
+test("Settings explains the destination and binds custom keys to their origin", async ({ page }) => {
+  const calls = await openSettings(page);
   await expect(page.locator("#version")).toHaveText("v9.8.7");
   const privacy = page.getByRole("link", { name: "Privacy Policy" });
   await expect(privacy).toHaveAttribute("href", privacyURL);

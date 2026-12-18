@@ -11,6 +11,15 @@ export const languages = {
   fr: ["French", "法语"],
 } as const;
 export type Target = keyof typeof languages;
+export function normalizeTargetOrder(value?: unknown): Target[] {
+  const order = new Set<Target>();
+  if (Array.isArray(value)) {
+    for (const code of value)
+      if (typeof code === "string" && Object.hasOwn(languages, code)) order.add(code as Target);
+  }
+  for (const code of Object.keys(languages)) order.add(code as Target);
+  return [...order];
+}
 export type Prefs = {
   ui: UI;
   target: Target;

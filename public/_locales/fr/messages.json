@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "LingoTap – Traduction IA et vocabulaire anglais"
+    "message": "LingoTap – Traduction du texte sélectionné par IA locale"
   },
   "extensionDescription": {
-    "message": "Traduisez une sélection, écoutez la prononciation et enregistrez les mots anglais avec leur phrase d’origine et des exemples."
+    "message": "Traduisez gratuitement avec Chrome sur ordinateur compatible, sans clé API. Écoutez les mots et gardez leur phrase."
   }
 }
